@@ -1,2 +1,43 @@
-# aurora-cell
-Plataforma local para windows de investigacion computacional trazable: documentos, simulaciones, versiones, revisiones e informes.
+# Aurora Cell
+
+Aurora Cell es una plataforma local para Windows que ayuda a organizar investigación computacional, ejecutar y comparar simulaciones y vincular cada resultado con sus documentos, entradas, versión, parámetros, revisión e informe.
+
+Su objetivo es la trazabilidad: que otra persona pueda recuperar el contexto, repetir un caso y comprobar cómo se llegó a un resultado.
+
+## Para quién puede ser útil
+
+- Docencia técnica
+- Laboratorios universitarios
+- Equipos pequeños de I+D
+- Revisión interna de resultados computacionales
+
+## Qué permite explorar
+
+- Organizar proyectos e investigación en el propio ordenador
+- Registrar pregunta, hipótesis y parámetros
+- Comparar escenarios y simulaciones
+- Generar informes y exportaciones
+- Conservar versiones e historial para revisar el trabajo
+
+## Estado
+
+Aurora Cell dispone de documentación técnica y de una demostración de evaluación con escenarios sintéticos. El siguiente paso buscado es un piloto acotado con un grupo real, para comprobar su utilidad, facilidad de uso y ahorro de tiempo.
+
+Los datos de demostración son sintéticos. Esta presentación no afirma resultados médicos ni sustituye la validación con usuarios reales.
+
+## Colaboración
+
+Se busca contacto con investigadores, docentes técnicos, laboratorios y equipos pequeños de I+D interesados en conocer la demostración o valorar un piloto.
+
+## Documentación
+
+- [Resumen técnico](docs/resumen-tecnico.md)
+- [Impacto y propuesta de piloto](docs/impacto-y-piloto.md)
+- [Hoja de ruta](docs/hoja-de-ruta.md)
+- [Autoría y derechos](docs/autoria-y-derechos.md)
+
+## Derechos
+
+Aurora Cell nace de la idea y el proyecto de Miguel, desarrollado con la programación de su hijo.
+
+Todos los derechos quedan reservados. La publicación de esta presentación no concede ninguna licencia para copiar, modificar, distribuir o utilizar Aurora Cell, su código fuente o su documentación sin autorización escrita de su titular o titulares.
