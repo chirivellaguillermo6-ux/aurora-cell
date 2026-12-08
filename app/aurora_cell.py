@@ -1,0 +1,295 @@
+"""Aurora Cell: prototipo local construido desde la documentación del proyecto.
+
+Implementa el recorrido documentado: proyecto, pregunta e hipótesis, importación
+CSV sintética, simulación RC A/B, revisión e informe con procedencia.
+Solo usa la biblioteca estándar de Python.
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import json
+import math
+import sqlite3
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parent
+DB_PATH = ROOT / "aurora_cell.sqlite3"
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def connect(db_path: Path = DB_PATH) -> sqlite3.Connection:
+    db = sqlite3.connect(db_path)
+    db.row_factory = sqlite3.Row
+    db.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS projects (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            question TEXT NOT NULL,
+            hypothesis TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS datasets (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            project_id INTEGER NOT NULL REFERENCES projects(id),
+            filename TEXT NOT NULL,
+            sha256 TEXT NOT NULL,
+            rows_json TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS simulations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            project_id INTEGER NOT NULL REFERENCES projects(id),
+            label TEXT NOT NULL,
+            resistance_ohm REAL NOT NULL,
+            capacitance_farad REAL NOT NULL,
+            source_voltage REAL NOT NULL,
+            duration_s REAL NOT NULL,
+            points_json TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS reviews (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            project_id INTEGER NOT NULL REFERENCES projects(id),
+            note TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        """
+    )
+    return db
+
+
+def simulate_rc(resistance_ohm: float, capacitance_farad: float,
+                source_voltage: float, duration_s: float, steps: int = 25):
+    if resistance_ohm <= 0 or capacitance_farad <= 0 or duration_s <= 0:
+        raise ValueError("Resistencia, capacidad y duración deben ser positivas")
+    tau = resistance_ohm * capacitance_farad
+    points = []
+    for i in range(steps + 1):
+        t = duration_s * i / steps
+        voltage = source_voltage * (1 - math.exp(-t / tau))
+        points.append({"t_s": round(t, 6), "voltage_v": round(voltage, 6)})
+    return points
+
+
+def parse_csv(text: str):
+    reader = csv.DictReader(io.StringIO(text))
+    if not reader.fieldnames:
+        raise ValueError("El CSV necesita una fila de encabezado")
+    rows = [dict(row) for row in reader]
+    if not rows:
+        raise ValueError("El CSV no contiene filas de datos")
+    return rows
+
+
+def create_project(db, name, question, hypothesis):
+    cur = db.execute(
+        "INSERT INTO projects(name, question, hypothesis, created_at) VALUES (?, ?, ?, ?)",
+        (name.strip(), question.strip(), hypothesis.strip(), now()),
+    )
+    db.commit()
+    return cur.lastrowid
+
+
+def add_dataset(db, project_id, filename, csv_text):
+    rows = parse_csv(csv_text)
+    digest = hashlib.sha256(csv_text.encode("utf-8")).hexdigest()
+    cur = db.execute(
+        "INSERT INTO datasets(project_id, filename, sha256, rows_json, created_at) VALUES (?, ?, ?, ?, ?)",
+        (project_id, filename, digest, json.dumps(rows, ensure_ascii=False), now()),
+    )
+    db.commit()
+    return {"id": cur.lastrowid, "sha256": digest, "rows": len(rows)}
+
+
+def add_simulation(db, project_id, label, resistance, capacitance, voltage, duration):
+    points = simulate_rc(resistance, capacitance, voltage, duration)
+    cur = db.execute(
+        """INSERT INTO simulations
+           (project_id, label, resistance_ohm, capacitance_farad, source_voltage,
+            duration_s, points_json, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+        (project_id, label, resistance, capacitance, voltage, duration,
+         json.dumps(points), now()),
+    )
+    db.commit()
+    return {"id": cur.lastrowid, "label": label, "points": points}
+
+
+def build_report(db, project_id):
+    project = db.execute("SELECT * FROM projects WHERE id = ?", (project_id,)).fetchone()
+    if project is None:
+        raise ValueError("Proyecto no encontrado")
+    datasets = db.execute(
+        "SELECT * FROM datasets WHERE project_id = ? ORDER BY id", (project_id,)
+    ).fetchall()
+    simulations = db.execute(
+        "SELECT * FROM simulations WHERE project_id = ? ORDER BY id", (project_id,)
+    ).fetchall()
+    reviews = db.execute(
+        "SELECT * FROM reviews WHERE project_id = ? ORDER BY id", (project_id,)
+    ).fetchall()
+
+    lines = [
+        f"# Informe Aurora Cell: {project['name']}",
+        "",
+        f"- Generado: {now()}",
+        f"- Pregunta: {project['question']}",
+        f"- Hipótesis: {project['hypothesis']}",
+        "",
+        "## Datos y procedencia",
+    ]
+    if datasets:
+        for item in datasets:
+            rows = json.loads(item["rows_json"])
+            lines.append(f"- {item['filename']}: {len(rows)} filas, SHA-256 `{item['sha256']}`")
+    else:
+        lines.append("- Sin conjuntos de datos importados.")
+    lines += ["", "## Simulaciones"]
+    for sim in simulations:
+        points = json.loads(sim["points_json"])
+        final = points[-1]["voltage_v"] if points else 0
+        lines.append(
+            f"- {sim['label']}: R={sim['resistance_ohm']} Ω, "
+            f"C={sim['capacitance_farad']} F, fuente={sim['source_voltage']} V, "
+            f"duración={sim['duration_s']} s, tensión final={final} V."
+        )
+    if not simulations:
+        lines.append("- Sin simulaciones.")
+    lines += ["", "## Revisión"]
+    lines += [f"- {review['note']}" for review in reviews] or ["- Sin notas de revisión."]
+    lines += ["", "Datos de demostración sintéticos; no es un resultado médico."]
+    return "\n".join(lines) + "\n"
+
+
+INDEX_HTML = """<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurora Cell</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:920px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#17202a}
+section{border:1px solid #ccd6dd;border-radius:14px;padding:1rem;margin:1rem 0}
+label{display:block;margin:.6rem 0}input,textarea{width:100%;box-sizing:border-box;padding:.65rem;font:inherit}
+button{padding:.7rem 1rem;border:0;border-radius:10px;background:#146c43;color:white;font:inherit;cursor:pointer}
+pre{white-space:pre-wrap;background:#f4f6f7;padding:1rem;border-radius:10px;overflow:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+</style></head><body>
+<h1>Aurora Cell</h1>
+<p>Investigación computacional local y trazable. Recorrido de demostración con datos sintéticos.</p>
+<section><h2>1. Proyecto</h2>
+<label>Nombre <input id="name" value="Circuito RC de demostración"></label>
+<label>Pregunta <input id="question" value="¿Cómo cambia la carga del condensador al variar la resistencia?"></label>
+<label>Hipótesis <textarea id="hypothesis">Con mayor resistencia, el condensador tardará más en cargarse.</textarea></label>
+<button onclick="createProject()">Crear proyecto</button></section>
+<section><h2>2. Datos CSV sintéticos</h2>
+<textarea id="csv" rows="5">tiempo_s,tension_v
+0,0
+0.5,1.97
+1,3.16
+2,4.32</textarea>
+<button onclick="importCsv()">Importar CSV</button></section>
+<section><h2>3. Comparar simulaciones RC</h2><div class="grid">
+<div><h3>Condición A</h3><label>Resistencia Ω <input id="ra" type="number" value="1000"></label></div>
+<div><h3>Condición B</h3><label>Resistencia Ω <input id="rb" type="number" value="2000"></label></div></div>
+<label>Capacidad F <input id="cap" type="number" step="0.0001" value="0.001"></label>
+<label>Tensión de fuente V <input id="volt" type="number" value="5"></label>
+<label>Duración s <input id="dur" type="number" value="5"></label>
+<button onclick="simulate()">Ejecutar A y B</button></section>
+<section><h2>4. Revisión e informe</h2>
+<label>Nota de revisión <textarea id="review">Se compararon A y B con la misma capacidad, fuente y duración.</textarea></label>
+<button onclick="report()">Guardar revisión y generar informe</button>
+<pre id="out">Crea primero el proyecto.</pre></section>
+<script>
+let projectId=null;
+async function post(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+function show(x){document.getElementById('out').textContent=typeof x==='string'?x:JSON.stringify(x,null,2)}
+async function createProject(){try{const j=await post('/api/projects',{name:name.value,question:question.value,hypothesis:hypothesis.value});projectId=j.id;show('Proyecto creado: '+projectId)}catch(e){show(e.message)}}
+async function importCsv(){try{show(await post('/api/datasets',{project_id:projectId,filename:'datos-sinteticos.csv',csv:csv.value}))}catch(e){show(e.message)}}
+async function simulate(){try{const base={project_id:projectId,capacitance:+cap.value,voltage:+volt.value,duration:+dur.value};const a=await post('/api/simulations',{...base,label:'A',resistance:+ra.value});const b=await post('/api/simulations',{...base,label:'B',resistance:+rb.value});show({A:a.points.at(-1),B:b.points.at(-1)})}catch(e){show(e.message)}}
+async function report(){try{await post('/api/reviews',{project_id:projectId,note:review.value});const r=await fetch('/api/report?project_id='+projectId);show(await r.text())}catch(e){show(e.message)}}
+</script></body></html>"""
+
+
+class Handler(BaseHTTPRequestHandler):
+    def send_json(self, payload, status=200):
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def read_json(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        return json.loads(self.rfile.read(length) or b"{}")
+
+    def do_GET(self):
+        parsed = urlparse(self.path)
+        if parsed.path == "/":
+            body = INDEX_HTML.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if parsed.path == "/api/report":
+            from urllib.parse import parse_qs
+            project_id = int(parse_qs(parsed.query)["project_id"][0])
+            with connect() as db:
+                body = build_report(db, project_id).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/markdown; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        self.send_json({"error": "Ruta no encontrada"}, 404)
+
+    def do_POST(self):
+        try:
+            data = self.read_json()
+            with connect() as db:
+                if self.path == "/api/projects":
+                    result = {"id": create_project(db, data["name"], data["question"], data["hypothesis"])}
+                elif self.path == "/api/datasets":
+                    result = add_dataset(db, int(data["project_id"]), data["filename"], data["csv"])
+                elif self.path == "/api/simulations":
+                    result = add_simulation(
+                        db, int(data["project_id"]), data["label"], float(data["resistance"]),
+                        float(data["capacitance"]), float(data["voltage"]), float(data["duration"]),
+                    )
+                elif self.path == "/api/reviews":
+                    cur = db.execute(
+                        "INSERT INTO reviews(project_id, note, created_at) VALUES (?, ?, ?)",
+                        (int(data["project_id"]), data["note"].strip(), now()),
+                    )
+                    db.commit()
+                    result = {"id": cur.lastrowid}
+                else:
+                    self.send_json({"error": "Ruta no encontrada"}, 404)
+                    return
+            self.send_json(result)
+        except Exception as exc:  # respuesta sencilla para la interfaz local
+            self.send_json({"error": str(exc)}, 400)
+
+    def log_message(self, format, *args):
+        return
+
+
+def main():
+    server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
+    print("Aurora Cell en http://127.0.0.1:8765")
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,29 @@
+# Aplicación Aurora Cell
+
+Prototipo local construido a partir de la documentación de Aurora Cell. Implementa el recorrido de demostración descrito en los documentos:
+
+1. Crear un proyecto con pregunta e hipótesis.
+2. Importar un CSV y registrar su huella SHA-256.
+3. Ejecutar y comparar dos simulaciones de circuito RC.
+4. Guardar una nota de revisión.
+5. Generar un informe Markdown con procedencia.
+
+## Ejecutar
+
+Requiere Python 3.10 o superior. No necesita paquetes externos.
+
+```bash
+python app/aurora_cell.py
+```
+
+Después abre `http://127.0.0.1:8765` en el navegador.
+
+Los datos se guardan localmente en `app/aurora_cell.sqlite3`. Ese archivo no debe subirse al repositorio.
+
+## Probar
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Los datos incluidos en la demostración son sintéticos. Este prototipo no afirma resultados médicos.

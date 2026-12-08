@@ -21,7 +21,9 @@ Su objetivo es la trazabilidad: que otra persona pueda recuperar el contexto, re
 
 ## Estado
 
-Aurora Cell dispone de documentación técnica y de una demostración de evaluación con escenarios sintéticos. El siguiente paso buscado es un piloto acotado con un grupo real, para comprobar su utilidad, facilidad de uso y ahorro de tiempo.
+Aurora Cell dispone de documentación técnica y de un prototipo local ejecutable construido desde esa documentación. El prototipo permite crear un proyecto, importar un CSV sintético, comparar dos simulaciones RC, guardar una revisión y generar un informe con procedencia. El siguiente paso buscado es un piloto acotado con un grupo real, para comprobar su utilidad, facilidad de uso y ahorro de tiempo.
+
+Instrucciones de ejecución en [app/README.md](app/README.md).
 
 Los datos de demostración son sintéticos. Esta presentación no afirma resultados médicos ni sustituye la validación con usuarios reales.
 

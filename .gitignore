@@ -1,0 +1,3 @@
+__pycache__/
+*.pyc
+app/aurora_cell.sqlite3

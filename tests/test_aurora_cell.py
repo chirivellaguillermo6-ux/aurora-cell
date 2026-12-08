@@ -1,0 +1,37 @@
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+import aurora_cell
+
+
+class AuroraCellTest(unittest.TestCase):
+    def test_rc_simulation_reaches_source_voltage(self):
+        points = aurora_cell.simulate_rc(1000, 0.001, 5, 10)
+        self.assertEqual(points[0]["voltage_v"], 0)
+        self.assertAlmostEqual(points[-1]["voltage_v"], 5, places=3)
+
+    def test_documented_flow_and_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db = aurora_cell.connect(Path(tmp) / "test.sqlite3")
+            project_id = aurora_cell.create_project(
+                db, "RC", "¿Qué cambia?", "Mayor resistencia, carga más lenta."
+            )
+            dataset = aurora_cell.add_dataset(
+                db, project_id, "sinteticos.csv", "tiempo_s,tension_v\n0,0\n1,3.16\n"
+            )
+            self.assertEqual(dataset["rows"], 2)
+            self.assertEqual(len(dataset["sha256"]), 64)
+            aurora_cell.add_simulation(db, project_id, "A", 1000, 0.001, 5, 5)
+            aurora_cell.add_simulation(db, project_id, "B", 2000, 0.001, 5, 5)
+            report = aurora_cell.build_report(db, project_id)
+            self.assertIn("SHA-256", report)
+            self.assertIn("A: R=1000", report)
+            self.assertIn("B: R=2000", report)
+            db.close()
+
+
+if __name__ == "__main__":
+    unittest.main()
