@@ -143,6 +143,7 @@ def build_report(db, project_id):
         f"# Informe Aurora Cell: {project['name']}",
         "",
         f"- Generado: {now()}",
+        f"- Proyecto creado: {project['created_at']}",
         f"- Pregunta: {project['question']}",
         f"- Hipótesis: {project['hypothesis']}",
         "",
@@ -151,7 +152,10 @@ def build_report(db, project_id):
     if datasets:
         for item in datasets:
             rows = json.loads(item["rows_json"])
-            lines.append(f"- {item['filename']}: {len(rows)} filas, SHA-256 `{item['sha256']}`")
+            lines.append(
+                f"- {item['filename']}: {len(rows)} filas, SHA-256 `{item['sha256']}`, "
+                f"importado: {item['created_at']}"
+            )
     else:
         lines.append("- Sin conjuntos de datos importados.")
     lines += ["", "## Simulaciones"]
@@ -161,12 +165,15 @@ def build_report(db, project_id):
         lines.append(
             f"- {sim['label']}: R={sim['resistance_ohm']} Ω, "
             f"C={sim['capacitance_farad']} F, fuente={sim['source_voltage']} V, "
-            f"duración={sim['duration_s']} s, tensión final={final} V."
+            f"duración={sim['duration_s']} s, tensión final={final} V, "
+            f"ejecutada: {sim['created_at']}."
         )
     if not simulations:
         lines.append("- Sin simulaciones.")
     lines += ["", "## Revisión"]
-    lines += [f"- {review['note']}" for review in reviews] or ["- Sin notas de revisión."]
+    lines += [
+        f"- {review['note']} (registrada: {review['created_at']})" for review in reviews
+    ] or ["- Sin notas de revisión."]
     lines += ["", "Datos de demostración sintéticos; no es un resultado médico."]
     return "\n".join(lines) + "\n"
 

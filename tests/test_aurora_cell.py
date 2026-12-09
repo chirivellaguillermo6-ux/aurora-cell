@@ -30,6 +30,9 @@ class AuroraCellTest(unittest.TestCase):
             self.assertIn("SHA-256", report)
             self.assertIn("A: R=1000", report)
             self.assertIn("B: R=2000", report)
+            self.assertIn("Proyecto creado:", report)
+            self.assertIn("importado:", report)
+            self.assertIn("ejecutada:", report)
             db.close()
 
 
