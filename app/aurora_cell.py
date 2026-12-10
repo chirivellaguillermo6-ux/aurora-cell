@@ -81,6 +81,16 @@ def simulate_rc(resistance_ohm: float, capacitance_farad: float,
     return points
 
 
+def summarize_simulation(resistance_ohm, capacitance_farad, source_voltage, points):
+    """Resumen comparable de una simulación: rapidez y resultado final."""
+    final = points[-1]["voltage_v"] if points else 0
+    return {
+        "tau_s": round(resistance_ohm * capacitance_farad, 6),
+        "final_voltage_v": final,
+        "percent_of_source": round(100 * final / source_voltage, 2) if source_voltage else 0,
+    }
+
+
 def parse_csv(text: str):
     reader = csv.DictReader(io.StringIO(text))
     if not reader.fieldnames:
@@ -122,7 +132,12 @@ def add_simulation(db, project_id, label, resistance, capacitance, voltage, dura
          json.dumps(points), now()),
     )
     db.commit()
-    return {"id": cur.lastrowid, "label": label, "points": points}
+    return {
+        "id": cur.lastrowid,
+        "label": label,
+        "points": points,
+        "summary": summarize_simulation(resistance, capacitance, voltage, points),
+    }
 
 
 def build_report(db, project_id):
@@ -170,6 +185,42 @@ def build_report(db, project_id):
         )
     if not simulations:
         lines.append("- Sin simulaciones.")
+    if len(simulations) >= 2:
+        summaries = [
+            (
+                sim["label"],
+                summarize_simulation(
+                    sim["resistance_ohm"], sim["capacitance_farad"],
+                    sim["source_voltage"], json.loads(sim["points_json"]),
+                ),
+            )
+            for sim in simulations
+        ]
+        lines += [
+            "",
+            "## Comparación",
+            "",
+            "| Condición | Constante de tiempo τ (s) | Tensión final (V) | % de la fuente |",
+            "| --- | ---: | ---: | ---: |",
+        ]
+        for label, summary in summaries:
+            lines.append(
+                f"| {label} | {summary['tau_s']} | {summary['final_voltage_v']} "
+                f"| {summary['percent_of_source']} % |"
+            )
+        fastest = min(summaries, key=lambda item: item[1]["tau_s"])
+        highest = max(summaries, key=lambda item: item[1]["final_voltage_v"])
+        difference = round(
+            max(s["final_voltage_v"] for _, s in summaries)
+            - min(s["final_voltage_v"] for _, s in summaries),
+            6,
+        )
+        lines += [
+            "",
+            f"- Carga más rápida (menor τ): {fastest[0]} (τ={fastest[1]['tau_s']} s).",
+            f"- Mayor tensión final: {highest[0]} ({highest[1]['final_voltage_v']} V).",
+            f"- Diferencia de tensión final entre la mayor y la menor: {difference} V.",
+        ]
     lines += ["", "## Revisión"]
     lines += [
         f"- {review['note']} (registrada: {review['created_at']})" for review in reviews
@@ -220,7 +271,7 @@ async function post(path,data){const r=await fetch(path,{method:'POST',headers:{
 function show(x){document.getElementById('out').textContent=typeof x==='string'?x:JSON.stringify(x,null,2)}
 async function createProject(){try{const j=await post('/api/projects',{name:name.value,question:question.value,hypothesis:hypothesis.value});projectId=j.id;show('Proyecto creado: '+projectId)}catch(e){show(e.message)}}
 async function importCsv(){try{show(await post('/api/datasets',{project_id:projectId,filename:'datos-sinteticos.csv',csv:csv.value}))}catch(e){show(e.message)}}
-async function simulate(){try{const base={project_id:projectId,capacitance:+cap.value,voltage:+volt.value,duration:+dur.value};const a=await post('/api/simulations',{...base,label:'A',resistance:+ra.value});const b=await post('/api/simulations',{...base,label:'B',resistance:+rb.value});show({A:a.points.at(-1),B:b.points.at(-1)})}catch(e){show(e.message)}}
+async function simulate(){try{const base={project_id:projectId,capacitance:+cap.value,voltage:+volt.value,duration:+dur.value};const a=await post('/api/simulations',{...base,label:'A',resistance:+ra.value});const b=await post('/api/simulations',{...base,label:'B',resistance:+rb.value});show({A:a.summary,B:b.summary})}catch(e){show(e.message)}}
 async function report(){try{await post('/api/reviews',{project_id:projectId,note:review.value});const r=await fetch('/api/report?project_id='+projectId);show(await r.text())}catch(e){show(e.message)}}
 </script></body></html>"""
 

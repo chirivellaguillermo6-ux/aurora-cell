@@ -24,8 +24,13 @@ class AuroraCellTest(unittest.TestCase):
             )
             self.assertEqual(dataset["rows"], 2)
             self.assertEqual(len(dataset["sha256"]), 64)
-            aurora_cell.add_simulation(db, project_id, "A", 1000, 0.001, 5, 5)
-            aurora_cell.add_simulation(db, project_id, "B", 2000, 0.001, 5, 5)
+            sim_a = aurora_cell.add_simulation(db, project_id, "A", 1000, 0.001, 5, 5)
+            sim_b = aurora_cell.add_simulation(db, project_id, "B", 2000, 0.001, 5, 5)
+            self.assertEqual(sim_a["summary"]["tau_s"], 1.0)
+            self.assertEqual(sim_b["summary"]["tau_s"], 2.0)
+            self.assertGreater(
+                sim_a["summary"]["final_voltage_v"], sim_b["summary"]["final_voltage_v"]
+            )
             report = aurora_cell.build_report(db, project_id)
             self.assertIn("SHA-256", report)
             self.assertIn("A: R=1000", report)
@@ -33,6 +38,11 @@ class AuroraCellTest(unittest.TestCase):
             self.assertIn("Proyecto creado:", report)
             self.assertIn("importado:", report)
             self.assertIn("ejecutada:", report)
+            self.assertIn("## Comparación", report)
+            self.assertIn("| A | 1.0 |", report)
+            self.assertIn("| B | 2.0 |", report)
+            self.assertIn("Carga más rápida (menor τ): A", report)
+            self.assertIn("Diferencia de tensión final", report)
             db.close()
 
 

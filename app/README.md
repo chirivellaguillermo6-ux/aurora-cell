@@ -4,7 +4,7 @@ Prototipo local construido a partir de la documentación de Aurora Cell. Impleme
 
 1. Crear un proyecto con pregunta e hipótesis.
 2. Importar un CSV y registrar su huella SHA-256.
-3. Ejecutar y comparar dos simulaciones de circuito RC.
+3. Ejecutar y comparar dos simulaciones de circuito RC. El informe incluye una tabla de comparación con la constante de tiempo τ, la tensión final, el porcentaje de la fuente alcanzado, qué condición carga más rápido y la diferencia de tensión final.
 4. Guardar una nota de revisión.
 5. Generar un informe Markdown con procedencia.
 
