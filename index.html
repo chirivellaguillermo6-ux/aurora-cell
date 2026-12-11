@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurora Cell — Investigación computacional ordenada y comprobable</title>
+<meta name="description" content="Aurora Cell es una plataforma local para Windows que conecta documentos, simulaciones, versiones, revisiones e informes para que cada resultado pueda recuperarse, repetirse y comprobarse. Buscamos docencia técnica, laboratorios y equipos pequeños de I+D para un piloto acotado.">
+<meta property="og:title" content="Aurora Cell — Investigación computacional ordenada y comprobable">
+<meta property="og:description" content="Documentos, simulaciones, versiones, revisiones e informes conectados en tu propio ordenador. Demostración interactiva con datos sintéticos y propuesta de piloto.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%232dd4bf' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23f59e0b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="topbar">
+  <a class="brand" href="#inicio" aria-label="Aurora Cell, ir al inicio">
+    <span class="brand-mark" aria-hidden="true"><span></span></span>
+    <span>Aurora&nbsp;Cell</span>
+  </a>
+  <nav class="tabs" aria-label="Secciones de la página">
+    <a href="#inicio">Inicio</a>
+    <a href="#que-es">Qué es</a>
+    <a href="#como-funciona">Cómo funciona</a>
+    <a href="#demostracion">Demostración</a>
+    <a href="#tecnologia">Tecnología</a>
+    <a href="#piloto">Piloto</a>
+    <a href="#novedades">Novedades</a>
+    <a href="#documentos">Documentos</a>
+    <a href="#colaboracion" class="tab-cta">Colaboración</a>
+  </nav>
+</header>
+
+<main id="contenido">
+
+<!-- ============ INICIO ============ -->
+<section id="inicio" class="hero">
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <p class="eyebrow">Plataforma local para Windows · Investigación computacional</p>
+    <h1>Que cada resultado pueda <em>recuperarse, repetirse y comprobarse</em>.</h1>
+    <p class="lead">Aurora Cell conecta documentos, datos, simulaciones, versiones, revisiones e informes dentro de un mismo proyecto, en tu propio ordenador. Así, otra persona puede reconstruir el contexto y verificar cómo se llegó a cada resultado, sin buscar entre carpetas sueltas.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#demostracion">Probar la demostración</a>
+      <a class="btn btn-ghost" href="#piloto">Propuesta de piloto</a>
+      <a class="btn btn-ghost" href="https://facebook.com/reel/2757386861384802/" target="_blank" rel="noopener">Ver el vídeo (2 min 32 s)</a>
+    </div>
+    <ul class="hero-stats" aria-label="Datos clave del proyecto">
+      <li><strong>62 + 32</strong><span>pruebas documentadas de Hub/CORE y Consola</span></li>
+      <li><strong>SHA-256</strong><span>huella de integridad en cada versión</span></li>
+      <li><strong>100 % local</strong><span>servicios en tu equipo, sin nube obligatoria</span></li>
+      <li><strong>Datos sintéticos</strong><span>demostración sin datos de personas</span></li>
+    </ul>
+    <p class="hero-note">Impulsado por <strong>Juan Miguel Guillem Chirivella</strong>, con el desarrollo y la programación de su hijo Guillermo. Buscamos docencia técnica, laboratorios universitarios y equipos pequeños de I+D que quieran verlo, probarlo con datos sintéticos y darnos su opinión sincera.</p>
+  </div>
+</section>
+
+<!-- ============ QUÉ ES ============ -->
+<section id="que-es" class="section">
+  <div class="wrap">
+    <p class="eyebrow">Qué es</p>
+    <h2>El problema: el contexto se pierde entre archivos</h2>
+    <p class="section-lead">En muchos equipos pequeños, los documentos, los datos, los parámetros, las simulaciones, las revisiones y los informes quedan repartidos entre carpetas y archivos con nombres parecidos. Cuando otra persona necesita revisar o repetir un resultado, reconstruir ese contexto consume tiempo y puede introducir errores: ¿qué versión del CSV se usó?, ¿con qué parámetros?, ¿quién revisó qué?</p>
+
+    <div class="cards">
+      <article class="card">
+        <h3>Un proyecto, todo enlazado</h3>
+        <p>La pregunta, la hipótesis, los documentos, las simulaciones y el informe viven en un mismo proyecto. Cada resultado conserva referencias a sus entradas, su versión y sus parámetros.</p>
+      </article>
+      <article class="card">
+        <h3>Trazabilidad comprobable</h3>
+        <p>Cada versión documental lleva su huella SHA-256 y sus metadatos. Si un archivo cambia, la huella lo delata: se sabe exactamente qué se usó en cada ejecución.</p>
+      </article>
+      <article class="card">
+        <h3>En tu ordenador</h3>
+        <p>Aurora Cell trabaja en local, en Windows, y se abre en el navegador. Los servicios se enlazan a <em>loopback</em> y la IA de apoyo (Ollama) también se ejecuta en el propio equipo.</p>
+      </article>
+      <article class="card">
+        <h3>Revisión con procedencia</h3>
+        <p>Las notas de revisión quedan vinculadas al caso y el informe final recoge la procedencia completa: fuentes, fechas, parámetros, comparación y conclusiones.</p>
+      </article>
+    </div>
+
+    <h3 class="subhead">¿Para quién está pensado?</h3>
+    <div class="cards cards-3">
+      <article class="card card-accent">
+        <h3>Docencia técnica</h3>
+        <p>El docente propone un caso sintético; el alumnado compara condiciones, documenta supuestos y entrega un informe con procedencia que se puede corregir y repetir.</p>
+      </article>
+      <article class="card card-accent">
+        <h3>Laboratorios universitarios</h3>
+        <p>Ejercicios computacionales repetibles entre grupos y cursos, con versiones claras de datos y parámetros y revisión interna ordenada.</p>
+      </article>
+      <article class="card card-accent">
+        <h3>Equipos pequeños de I+D</h3>
+        <p>Exploración y revisión de resultados sin montar infraestructura: un recorrido completo y auditable en un solo equipo Windows.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CÓMO FUNCIONA ============ -->
+<section id="como-funciona" class="section section-alt">
+  <div class="wrap">
+    <p class="eyebrow">Cómo funciona</p>
+    <h2>El recorrido, paso a paso</h2>
+    <p class="section-lead">Pulsa cada paso para ver qué ocurre y qué queda registrado. Es el recorrido de la demostración documentada, con una tabla sintética y dos simulaciones de un circuito RC.</p>
+
+    <div class="flow" role="tablist" aria-label="Pasos del recorrido de Aurora Cell">
+      <button class="flow-step is-active" role="tab" aria-selected="true" data-step="0"><span>1</span>Proyecto</button>
+      <button class="flow-step" role="tab" aria-selected="false" data-step="1"><span>2</span>Importar CSV</button>
+      <button class="flow-step" role="tab" aria-selected="false" data-step="2"><span>3</span>Simular A/B</button>
+      <button class="flow-step" role="tab" aria-selected="false" data-step="3"><span>4</span>Revisar</button>
+      <button class="flow-step" role="tab" aria-selected="false" data-step="4"><span>5</span>Informe</button>
+    </div>
+    <div class="flow-bar" aria-hidden="true"><div id="flow-progress"></div></div>
+
+    <article class="flow-panel" id="flow-panel" aria-live="polite"></article>
+
+    <div class="flow-nav">
+      <button class="btn btn-ghost" id="flow-prev" type="button">← Anterior</button>
+      <button class="btn btn-primary" id="flow-next" type="button">Siguiente paso →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEMOSTRACIÓN ============ -->
+<section id="demostracion" class="section">
+  <div class="wrap">
+    <p class="eyebrow">Demostración interactiva</p>
+    <h2>Compara dos simulaciones, aquí mismo</h2>
+    <p class="section-lead">Esta es una réplica en el navegador del ejemplo sintético de Aurora Cell: la carga de un circuito RC. Mueve los controles y observa cómo cambian las curvas, la tabla de comparación y el informe. Todo se calcula en tu navegador; no se envía ningún dato.</p>
+
+    <div class="demo">
+      <div class="demo-controls">
+        <h3>Parámetros</h3>
+        <label>Tensión de la fuente: <output id="out-vs">5,0 V</output>
+          <input type="range" id="in-vs" min="1" max="12" step="0.5" value="5">
+        </label>
+        <label>Constante de tiempo τ — condición A: <output id="out-ta">1,0 s</output>
+          <input type="range" id="in-ta" min="0.2" max="4" step="0.1" value="1">
+        </label>
+        <label>Constante de tiempo τ — condición B: <output id="out-tb">2,0 s</output>
+          <input type="range" id="in-tb" min="0.2" max="4" step="0.1" value="2">
+        </label>
+        <label>Duración de la simulación: <output id="out-tmax">5 s</output>
+          <input type="range" id="in-tmax" min="2" max="10" step="1" value="5">
+        </label>
+        <div class="demo-buttons">
+          <button class="btn btn-primary" id="btn-run" type="button">Ejecutar simulación</button>
+          <button class="btn btn-ghost" id="btn-csv" type="button">Descargar CSV</button>
+        </div>
+        <p class="demo-hint">En Aurora Cell, esta descarga CSV es una de las mejoras recientes: permite abrir las dos simulaciones en una hoja de cálculo sin copiar datos a mano.</p>
+      </div>
+
+      <div class="demo-main">
+        <canvas id="chart" width="720" height="380" role="img" aria-label="Gráfica de la tensión del condensador en las condiciones A y B a lo largo del tiempo"></canvas>
+        <div class="legend" aria-hidden="true">
+          <span><i class="swatch swatch-a"></i>Condición A</span>
+          <span><i class="swatch swatch-b"></i>Condición B</span>
+        </div>
+        <table class="demo-table">
+          <caption>Tabla de comparación que genera el informe</caption>
+          <thead>
+            <tr><th scope="col">Condición</th><th scope="col">τ (s)</th><th scope="col">Tensión final (V)</th><th scope="col">% de la fuente</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">A</th><td id="cell-ta">–</td><td id="cell-va">–</td><td id="cell-pa">–</td></tr>
+            <tr><th scope="row">B</th><td id="cell-tb">–</td><td id="cell-vb">–</td><td id="cell-pb">–</td></tr>
+          </tbody>
+        </table>
+        <p class="demo-verdict" id="demo-verdict" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <p class="note">Datos sintéticos de demostración. Este ejemplo no afirma resultados médicos ni sustituye la validación con usuarios reales.</p>
+  </div>
+</section>
+
+<!-- ============ TECNOLOGÍA ============ -->
+<section id="tecnologia" class="section section-alt">
+  <div class="wrap">
+    <p class="eyebrow">Tecnología</p>
+    <h2>Cómo está construido</h2>
+    <p class="section-lead">Según la documentación técnica del proyecto, Aurora Cell combina un Hub local, un Workbench de demostración y módulos de modelo y exploración. Todo pensado para funcionar en un equipo Windows sin depender de servicios externos.</p>
+
+    <div class="cards">
+      <article class="card">
+        <h3>Hub de proyectos</h3>
+        <p>Servicio local en Python con API HTTP y sesión. Gestiona documentos, investigación, modelos, automatización delimitada e informes. La interfaz es HTML, CSS y JavaScript.</p>
+      </article>
+      <article class="card">
+        <h3>Workbench DEMO</h3>
+        <p>Recorrido de evaluación técnica con su propio almacén y un catálogo acotado de escenarios sintéticos, para probar el flujo completo sin tocar datos reales.</p>
+      </article>
+      <article class="card">
+        <h3>Persistencia SQLite</h3>
+        <p>Cada instancia guarda proyectos, versiones, identificadores y eventos en SQLite, con copias verificadas y restauración a una instancia separada.</p>
+      </article>
+      <article class="card">
+        <h3>IA local con Ollama</h3>
+        <p>El Hub prepara tareas con referencias seleccionadas y Ollama realiza la inferencia en el propio equipo. El operador revisa siempre el contexto y la salida.</p>
+      </article>
+      <article class="card">
+        <h3>Integridad y seguridad local</h3>
+        <p>Versiones con huellas SHA-256, cifrado opcional por versión con AES-256-GCM y clave protegida mediante DPAPI, servicios enlazados a <em>loopback</em> y controles de sesión y origen.</p>
+      </article>
+      <article class="card">
+        <h3>Informes y exportaciones</h3>
+        <p>Exportaciones e informes en CSV, JSON y Markdown, y en DOCX y PDF según el módulo, siempre con referencias a fuentes, versiones y parámetros.</p>
+      </article>
+    </div>
+
+    <div class="split">
+      <article class="panel">
+        <h3>Evidencia documentada</h3>
+        <ul>
+          <li>62 pruebas de Hub/CORE y 32 de Consola registradas en la fase 8.</li>
+          <li>Pruebas de recuperación, exportación y empaquetado.</li>
+          <li>Recorrido verificado con tabla sintética y dos simulaciones RC: importar, registrar hipótesis, comparar A/B y generar informe.</li>
+          <li>Distribución documentada: instalador integral 1.2.0 con runtime y modelo local, y paquete DEMO separado.</li>
+        </ul>
+      </article>
+      <article class="panel panel-warn">
+        <h3>Límites honestos</h3>
+        <ul>
+          <li>Pendiente: instalación verificada en otro Windows limpio.</li>
+          <li>Pendiente: verificación interactiva de la voz.</li>
+          <li>Los datos de las capturas y la demostración son sintéticos.</li>
+          <li>Todavía no hay evidencia de adopción, ahorro de tiempo ni disposición a pagar: eso es lo que debe medir el piloto.</li>
+        </ul>
+      </article>
+    </div>
+
+    <article class="panel panel-state">
+      <h3>Estado actual, sin maquillaje</h3>
+      <p>En el repositorio público hay documentación, presentación y un <strong>prototipo local ejecutable construido a partir de la documentación</strong> (crear proyecto, importar CSV con huella SHA-256, comparar dos simulaciones RC, guardar revisión y generar informe con procedencia). Ese prototipo <strong>no es todavía el código original completo</strong> programado por Guillermo, que aún no se ha integrado en el repositorio. La autoría y titularidad entre Miguel y Guillermo se acordarán por escrito antes de publicar código original o conceder licencias.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ PILOTO ============ -->
+<section id="piloto" class="section">
+  <div class="wrap">
+    <p class="eyebrow">Piloto</p>
+    <h2>La propuesta: probarlo pequeño y medirlo bien</h2>
+    <p class="section-lead">No pedimos fe: pedimos una prueba acotada. La propuesta a validar es una demostración guiada seguida de un piloto pequeño con licencia de evaluación, sesión de puesta en marcha y un ejercicio documentado.</p>
+
+    <ol class="steps">
+      <li><strong>Demostración guiada</strong> con un caso sintético, en una sesión breve.</li>
+      <li><strong>Piloto acotado</strong> con un grupo docente, un laboratorio universitario o un equipo pequeño de I+D.</li>
+      <li><strong>Comparación</strong> con su flujo habitual usando el mismo caso.</li>
+      <li><strong>Revisión conjunta</strong> de resultados y decisión sobre alcance, precio y soporte.</li>
+    </ol>
+
+    <h3 class="subhead">Qué mediríamos</h3>
+    <div class="cards cards-3">
+      <article class="card"><h3>Tiempo de revisión</h3><p>Cuánto se tarda en localizar fuente, versión, parámetros y resultado, antes y después.</p></article>
+      <article class="card"><h3>Repetibilidad</h3><p>Si otra persona puede repetir una ejecución y llegar al mismo resultado con el contexto guardado.</p></article>
+      <article class="card"><h3>Adopción real</h3><p>Facilidad de instalación y uso, quién adopta la herramienta, quién la compraría y cuánto soporte necesita.</p></article>
+    </div>
+    <p class="note">La licencia de evaluación y el piloto son hipótesis comerciales a validar con usuarios reales. Alcance, precio y soporte se definirían tras observar el uso, no antes.</p>
+  </div>
+</section>
+
+<!-- ============ NOVEDADES ============ -->
+<section id="novedades" class="section section-alt">
+  <div class="wrap">
+    <p class="eyebrow">Novedades</p>
+    <h2>Mejoras recientes</h2>
+    <p class="section-lead">Aurora Cell mejora un poco cada día: una mejora pequeña, concreta y comprobable, registrada en el repositorio. Esta línea de tiempo se actualiza con cada avance.</p>
+    <ol class="timeline" id="timeline">
+      <li class="timeline-loading">Cargando novedades…</li>
+    </ol>
+    <p class="note">Historial completo en el <a href="https://github.com/chirivellaguillermo6-ux/aurora-cell/commits/main" target="_blank" rel="noopener">repositorio de GitHub</a>.</p>
+  </div>
+</section>
+
+<!-- ============ DOCUMENTOS ============ -->
+<section id="documentos" class="section">
+  <div class="wrap">
+    <p class="eyebrow">Documentos y material</p>
+    <h2>Para mirar con calma</h2>
+    <div class="cards">
+      <article class="card doc-card">
+        <h3>Vídeo explicativo</h3>
+        <p>Presentación con voz e interacción simulada del proceso completo: importar, simular, comparar e informar. 2 minutos 32 segundos.</p>
+        <a class="btn btn-ghost" href="https://facebook.com/reel/2757386861384802/" target="_blank" rel="noopener">Ver en Facebook</a>
+      </article>
+      <article class="card doc-card">
+        <h3>Presentación (13 diapositivas)</h3>
+        <p>El problema de las piezas sueltas, el proyecto enlazado, la trazabilidad SHA-256, la comparación A/B y la propuesta de piloto.</p>
+        <a class="btn btn-ghost" href="https://canva.link/2oy31wyfrhll7uu" target="_blank" rel="noopener">Abrir en Canva</a>
+      </article>
+      <article class="card doc-card">
+        <h3>Resumen técnico</h3>
+        <p>Componentes, recorrido demostrable, integridad, evidencia y límites, en un documento breve.</p>
+        <a class="btn btn-ghost" href="https://github.com/chirivellaguillermo6-ux/aurora-cell/blob/main/docs/resumen-tecnico.md" target="_blank" rel="noopener">Leer en GitHub</a>
+      </article>
+      <article class="card doc-card">
+        <h3>Impacto y propuesta de piloto</h3>
+        <p>Usos iniciales, pasos del piloto y métricas que proponemos medir con un grupo real.</p>
+        <a class="btn btn-ghost" href="https://github.com/chirivellaguillermo6-ux/aurora-cell/blob/main/docs/impacto-y-piloto.md" target="_blank" rel="noopener">Leer en GitHub</a>
+      </article>
+      <article class="card doc-card">
+        <h3>Hoja de ruta</h3>
+        <p>Prioridades inmediatas: Windows limpio, puesta en marcha, primer grupo piloto y acuerdo de titularidad.</p>
+        <a class="btn btn-ghost" href="https://github.com/chirivellaguillermo6-ux/aurora-cell/blob/main/docs/hoja-de-ruta.md" target="_blank" rel="noopener">Leer en GitHub</a>
+      </article>
+      <article class="card doc-card">
+        <h3>Prototipo ejecutable</h3>
+        <p>Instrucciones para ejecutar en local el prototipo construido desde la documentación y pasar sus pruebas.</p>
+        <a class="btn btn-ghost" href="https://github.com/chirivellaguillermo6-ux/aurora-cell/blob/main/app/README.md" target="_blank" rel="noopener">Ver instrucciones</a>
+      </article>
+    </div>
+
+    <h3 class="subhead">Preguntas frecuentes</h3>
+    <div class="faq">
+      <details>
+        <summary>¿Aurora Cell funciona sin internet?</summary>
+        <p>Está diseñado para trabajar en local: el Hub, la base de datos SQLite y la IA de apoyo con Ollama se ejecutan en el propio equipo Windows. La demostración de esta página también se calcula entera en tu navegador.</p>
+      </details>
+      <details>
+        <summary>¿Qué datos usa la demostración?</summary>
+        <p>Datos sintéticos: una tabla de ejemplo y dos simulaciones de un circuito RC. No se usan datos de pacientes ni datos personales en las demostraciones públicas.</p>
+      </details>
+      <details>
+        <summary>¿Ya está validado con usuarios reales?</summary>
+        <p>Todavía no. Hay documentación, pruebas técnicas registradas y un prototipo ejecutable. La utilidad real, el ahorro de tiempo y la disposición a pagar son justo lo que queremos comprobar con un piloto acotado.</p>
+      </details>
+      <details>
+        <summary>¿El código del repositorio es el programa completo?</summary>
+        <p>No todavía. El repositorio contiene la presentación, la documentación pública y un prototipo local construido a partir de esa documentación. El código original completo, programado por Guillermo, aún no se ha integrado; se hará tras acordar por escrito autoría, titularidad y licencia.</p>
+      </details>
+      <details>
+        <summary>¿Cuánto costaría?</summary>
+        <p>Aún no hay precio. La propuesta a validar es una demostración guiada y un piloto con licencia de evaluación; alcance, precio y soporte se definirían después de observar el uso real.</p>
+      </details>
+      <details>
+        <summary>¿Cómo puedo probarlo o colaborar?</summary>
+        <p>Si eres docente técnico, formas parte de un laboratorio o de un equipo pequeño de I+D, puedes revisar el repositorio y el prototipo, y proponernos una demostración guiada o un piloto. En la sección de colaboración tienes las vías de contacto.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COLABORACIÓN ============ -->
+<section id="colaboracion" class="section section-cta">
+  <div class="wrap">
+    <p class="eyebrow">Colaboración y contacto</p>
+    <h2>¿Lo probamos juntos?</h2>
+    <p class="section-lead">Buscamos personas y equipos que quieran ver Aurora Cell, probarlo con datos sintéticos y darnos su opinión sincera: qué funciona, qué falta y qué haría falta para usarlo de verdad. También nos interesa hablar con posibles socios e inversores una vez validado el piloto.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="https://github.com/chirivellaguillermo6-ux/aurora-cell" target="_blank" rel="noopener">Repositorio en GitHub</a>
+      <a class="btn btn-ghost" href="https://github.com/chirivellaguillermo6-ux/aurora-cell/issues" target="_blank" rel="noopener">Abrir una conversación (Issues)</a>
+      <a class="btn btn-ghost" href="#demostracion">Volver a la demostración</a>
+    </div>
+    <p class="note">Proyecto impulsado por Juan Miguel Guillem Chirivella, con el desarrollo y la programación de su hijo Guillermo. Si nos escribes, cuéntanos quién eres, qué tipo de grupo tienes y qué caso te gustaría probar.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p><strong>Aurora Cell</strong> — Investigación computacional ordenada y comprobable.</p>
+    <p>Todos los derechos reservados. La publicación de esta página no concede ninguna licencia para copiar, modificar, distribuir o utilizar Aurora Cell, su código o su documentación sin autorización escrita de su titular o titulares. Datos de demostración sintéticos; sin afirmaciones médicas.</p>
+    <p class="footer-updated">Última actualización de novedades: <span id="last-updated">diciembre de 2026</span></p>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
