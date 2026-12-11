@@ -4,6 +4,8 @@ Aurora Cell es una plataforma local para Windows que ayuda a organizar investiga
 
 Su objetivo es la trazabilidad: que otra persona pueda recuperar el contexto, repetir un caso y comprobar cómo se llegó a un resultado.
 
+🌐 **Página web:** https://chirivellaguillermo6-ux.github.io/aurora-cell/ — demostración interactiva, documentación y novedades diarias.
+
 ## Para quién puede ser útil
 
 - Docencia técnica
