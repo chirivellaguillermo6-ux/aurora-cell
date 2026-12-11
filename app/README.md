@@ -7,6 +7,7 @@ Prototipo local construido a partir de la documentación de Aurora Cell. Impleme
 3. Ejecutar y comparar dos simulaciones de circuito RC. El informe incluye una tabla de comparación con la constante de tiempo τ, la tensión final, el porcentaje de la fuente alcanzado, qué condición carga más rápido y la diferencia de tensión final.
 4. Guardar una nota de revisión.
 5. Generar un informe Markdown con procedencia.
+6. Descargar las simulaciones en CSV (una fila por punto, con los parámetros de cada condición) para abrirlas en una hoja de cálculo o graficarlas sin copiar datos a mano.
 
 ## Ejecutar
 

@@ -229,6 +229,32 @@ def build_report(db, project_id):
     return "\n".join(lines) + "\n"
 
 
+def build_simulations_csv(db, project_id):
+    """Exporta todas las simulaciones del proyecto a CSV reutilizable.
+
+    Una fila por punto, con los parámetros de cada condición, para abrirlo
+    en una hoja de cálculo o graficarlo sin copiar datos a mano.
+    """
+    simulations = db.execute(
+        "SELECT * FROM simulations WHERE project_id = ? ORDER BY id", (project_id,)
+    ).fetchall()
+    if not simulations:
+        raise ValueError("Sin simulaciones que exportar")
+    output = io.StringIO()
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(
+        ["condicion", "resistencia_ohm", "capacidad_farad",
+         "tension_fuente_v", "tiempo_s", "tension_v"]
+    )
+    for sim in simulations:
+        for point in json.loads(sim["points_json"]):
+            writer.writerow(
+                [sim["label"], sim["resistance_ohm"], sim["capacitance_farad"],
+                 sim["source_voltage"], point["t_s"], point["voltage_v"]]
+            )
+    return output.getvalue()
+
+
 INDEX_HTML = """<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aurora Cell</title>
@@ -264,6 +290,7 @@ pre{white-space:pre-wrap;background:#f4f6f7;padding:1rem;border-radius:10px;over
 <section><h2>4. Revisión e informe</h2>
 <label>Nota de revisión <textarea id="review">Se compararon A y B con la misma capacidad, fuente y duración.</textarea></label>
 <button onclick="report()">Guardar revisión y generar informe</button>
+<button onclick="downloadCsv()">Descargar simulaciones en CSV</button>
 <pre id="out">Crea primero el proyecto.</pre></section>
 <script>
 let projectId=null;
@@ -273,6 +300,7 @@ async function createProject(){try{const j=await post('/api/projects',{name:name
 async function importCsv(){try{show(await post('/api/datasets',{project_id:projectId,filename:'datos-sinteticos.csv',csv:csv.value}))}catch(e){show(e.message)}}
 async function simulate(){try{const base={project_id:projectId,capacitance:+cap.value,voltage:+volt.value,duration:+dur.value};const a=await post('/api/simulations',{...base,label:'A',resistance:+ra.value});const b=await post('/api/simulations',{...base,label:'B',resistance:+rb.value});show({A:a.summary,B:b.summary})}catch(e){show(e.message)}}
 async function report(){try{await post('/api/reviews',{project_id:projectId,note:review.value});const r=await fetch('/api/report?project_id='+projectId);show(await r.text())}catch(e){show(e.message)}}
+function downloadCsv(){if(!projectId){show('Crea primero el proyecto.');return}window.location='/api/simulations.csv?project_id='+projectId}
 </script></body></html>"""
 
 
@@ -306,6 +334,25 @@ class Handler(BaseHTTPRequestHandler):
                 body = build_report(db, project_id).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/markdown; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if parsed.path == "/api/simulations.csv":
+            from urllib.parse import parse_qs
+            try:
+                project_id = int(parse_qs(parsed.query)["project_id"][0])
+                with connect() as db:
+                    body = build_simulations_csv(db, project_id).encode("utf-8")
+            except Exception as exc:
+                self.send_json({"error": str(exc)}, 400)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/csv; charset=utf-8")
+            self.send_header(
+                "Content-Disposition",
+                'attachment; filename="aurora-cell-simulaciones.csv"',
+            )
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)

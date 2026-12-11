@@ -43,6 +43,20 @@ class AuroraCellTest(unittest.TestCase):
             self.assertIn("| B | 2.0 |", report)
             self.assertIn("Carga más rápida (menor τ): A", report)
             self.assertIn("Diferencia de tensión final", report)
+            exported = aurora_cell.build_simulations_csv(db, project_id)
+            lines = exported.strip().splitlines()
+            self.assertEqual(
+                lines[0],
+                "condicion,resistencia_ohm,capacidad_farad,"
+                "tension_fuente_v,tiempo_s,tension_v",
+            )
+            # 26 puntos por simulación (0 a 5 s) y dos condiciones.
+            self.assertEqual(len(lines), 1 + 2 * 26)
+            self.assertTrue(lines[1].startswith("A,1000"))
+            self.assertTrue(lines[-1].startswith("B,2000"))
+            final_a = float(lines[26].rsplit(",", 1)[1])
+            final_b = float(lines[-1].rsplit(",", 1)[1])
+            self.assertGreater(final_a, final_b)
             db.close()
 
 
