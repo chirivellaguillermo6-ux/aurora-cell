@@ -29,6 +29,25 @@ prácticas guiadas con datos sintéticos usando la tabla de
 - Sin consejos médicos personales ni promesas de curas: ciencia general,
   remitiendo a los médicos para casos personales.
 
+## Idea futura: «Entender mi analítica» (solo educativa)
+
+Idea anotada el 12 de diciembre de 2026, sin implementar: un módulo
+educativo que explique en lenguaje sencillo qué mide cada valor de un
+análisis de sangre, qué son los rangos de referencia del propio informe y
+qué preguntas llevar al médico, para que la gente aprenda y confíe más en la
+investigación y la medicina.
+
+Límites que deben quedar escritos antes de cualquier paso:
+
+- Aurora Cell **no diagnostica**, no dice qué enfermedad tiene una persona,
+  no recomienda tratamientos y no sustituye al médico.
+- Los datos reales de salud son muy sensibles: deben quedarse en el
+  ordenador del usuario y no publicarse nunca.
+- Cualquier función que interprete datos reales de pacientes necesitaría
+  revisión legal, médica y de protección de datos antes de ofrecerse.
+- En la web y la Biblioteca solo se presenta como idea educativa futura con
+  estos límites, sin prometer que hoy interpreta analíticas reales.
+
 ## Mejora continua
 
 Cada mañana se revisará una mejora pequeña y comprobable para la presentación, la documentación o, cuando el código fuente esté disponible y autorizado, la aplicación. Las mejoras deben ser concretas, no prometer resultados médicos y quedar registradas en el historial del repositorio.
