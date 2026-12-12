@@ -81,6 +81,26 @@ def simulate_rc(resistance_ohm: float, capacitance_farad: float,
     return points
 
 
+def verify_simulation(resistance_ohm, capacitance_farad, source_voltage,
+                      duration_s, stored_points):
+    """Repite la simulación desde sus parámetros y comprueba el resultado.
+
+    Devuelve True solo si la repetición coincide punto por punto con los
+    puntos guardados: así el informe no solo afirma que un resultado puede
+    repetirse, lo comprueba en cada generación.
+    """
+    if not stored_points:
+        return False
+    try:
+        repeated = simulate_rc(
+            resistance_ohm, capacitance_farad, source_voltage, duration_s,
+            steps=max(len(stored_points) - 1, 1),
+        )
+    except ValueError:
+        return False
+    return repeated == stored_points
+
+
 def summarize_simulation(resistance_ohm, capacitance_farad, source_voltage, points):
     """Resumen comparable de una simulación: rapidez y resultado final."""
     final = points[-1]["voltage_v"] if points else 0
@@ -177,11 +197,20 @@ def build_report(db, project_id):
     for sim in simulations:
         points = json.loads(sim["points_json"])
         final = points[-1]["voltage_v"] if points else 0
+        reproducible = verify_simulation(
+            sim["resistance_ohm"], sim["capacitance_farad"],
+            sim["source_voltage"], sim["duration_s"], points,
+        )
+        check = (
+            "sí, la repetición coincide punto por punto"
+            if reproducible else "NO, la repetición no coincide con lo guardado"
+        )
         lines.append(
             f"- {sim['label']}: R={sim['resistance_ohm']} Ω, "
             f"C={sim['capacitance_farad']} F, fuente={sim['source_voltage']} V, "
             f"duración={sim['duration_s']} s, tensión final={final} V, "
-            f"ejecutada: {sim['created_at']}."
+            f"ejecutada: {sim['created_at']}. "
+            f"Repetibilidad comprobada al generar el informe: {check}."
         )
     if not simulations:
         lines.append("- Sin simulaciones.")

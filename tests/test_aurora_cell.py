@@ -43,6 +43,19 @@ class AuroraCellTest(unittest.TestCase):
             self.assertIn("| B | 2.0 |", report)
             self.assertIn("Carga más rápida (menor τ): A", report)
             self.assertIn("Diferencia de tensión final", report)
+            # Repetibilidad: repetir desde los parámetros coincide, y un
+            # punto alterado se detecta.
+            self.assertIn(
+                "Repetibilidad comprobada al generar el informe: sí", report
+            )
+            self.assertTrue(
+                aurora_cell.verify_simulation(1000, 0.001, 5, 5, sim_a["points"])
+            )
+            tampered = [dict(p) for p in sim_a["points"]]
+            tampered[-1]["voltage_v"] = 0
+            self.assertFalse(
+                aurora_cell.verify_simulation(1000, 0.001, 5, 5, tampered)
+            )
             exported = aurora_cell.build_simulations_csv(db, project_id)
             lines = exported.strip().splitlines()
             self.assertEqual(
