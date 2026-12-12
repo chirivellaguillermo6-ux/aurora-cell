@@ -86,6 +86,23 @@ El ejemplo de la demostración de la página web, rellenado en la tabla:
   datos, y el informe generado desde la tabla, son la dirección de trabajo
   para las próximas mejoras.
 
+## Y después, la Biblioteca: aprender y practicar
+
+Aurora Cell quiere crecer como **biblioteca + laboratorio**: explicaciones
+claras de por qué se forma una cosa y otra —células, cáncer, placenta,
+médula ósea— unidas a prácticas guiadas con datos sintéticos usando la tabla
+de arriba. Tres niveles de lectura: curioso (lenguaje sencillo), estudiante
+(conceptos con ejemplos) e investigador en formación (fuentes y enlaces a
+estudios). Primeros temas: qué es una célula y cómo se divide, el ADN y los
+errores al copiarlo, por qué a veces las células crecen sin control, la
+médula ósea y la formación de la sangre, la leucemia en lenguaje sencillo,
+la placenta y cómo se investiga.
+
+Cada ficha llevará fuentes fiables —organismos oficiales, universidades y
+artículos revisados— y fecha de revisión, y terminará con una práctica
+guiada. La Biblioteca enseñará ciencia general: sin consejos médicos
+personales y sin promesas de curas. Para un caso personal, siempre el médico.
+
 ## Qué mediríamos en un piloto con principiantes
 
 - Tiempo hasta completar la primera investigación guiada.
