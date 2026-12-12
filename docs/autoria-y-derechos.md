@@ -1,6 +1,6 @@
 # Autoría y derechos
 
-Aurora Cell nace de la idea y el proyecto de Miguel, desarrollado con la programación de su hijo.
+Aurora Cell es un proyecto creado por Juan Miguel Guillem Chirivella.
 
 Todos los derechos quedan reservados. La publicación de esta presentación y de estos resúmenes no concede ninguna licencia para copiar, modificar, distribuir o utilizar Aurora Cell, su código fuente o su documentación sin autorización escrita de su titular o titulares.
 
