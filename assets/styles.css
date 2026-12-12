@@ -156,6 +156,11 @@ p{margin:0 0 1em}
 .faq summary:hover{color:var(--teal)}
 .faq p{color:var(--muted);margin:.8rem 0 0}
 
+/* Biblioteca */
+.biblioteca-fichas details p{margin:.7rem 0 0}
+.biblioteca-fichas .ficha-fuente{font-size:.92rem;border-top:1px solid var(--line);padding-top:.7rem}
+.share-actions{margin-top:1.2rem}
+
 /* CTA + footer */
 .section-cta{background:radial-gradient(800px 400px at 50% 0%,rgba(45,212,191,.16),transparent 65%),var(--bg2)}
 .footer{border-top:1px solid var(--line);padding:2.4rem 0;color:var(--muted);font-size:.95rem}

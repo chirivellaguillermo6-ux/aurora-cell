@@ -1,0 +1,3 @@
+condicion,que_cambia,que_queda_igual,parametro,valor,unidad,resultado,fecha,notas
+A,ejemplo: constante de tiempo,tension de la fuente y duracion,constante_de_tiempo,1,s,99.33 % de la fuente,,datos sinteticos de ejemplo
+B,ejemplo: constante de tiempo,tension de la fuente y duracion,constante_de_tiempo,2,s,91.79 % de la fuente,,datos sinteticos de ejemplo

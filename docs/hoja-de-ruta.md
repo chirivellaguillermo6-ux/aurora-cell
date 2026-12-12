@@ -28,6 +28,13 @@ prácticas guiadas con datos sintéticos usando la tabla de
   placenta; y cómo se investiga.
 - Sin consejos médicos personales ni promesas de curas: ciencia general,
   remitiendo a los médicos para casos personales.
+- Estado el 12 de diciembre de 2026: primeras seis fichas publicadas en la
+  web y en [biblioteca.md](biblioteca.md), con glosario, ruta de estudio por
+  niveles y plantillas en [plantillas](plantillas/). La web quedó lista para
+  compartir (imagen y botones de compartir) y con aviso de privacidad: sin
+  cookies y sin contador de visitas todavía. El contador anónimo con
+  GoatCounter (gratuito, sin cookies) queda preparado a falta de crear la
+  cuenta gratuita del proyecto; no se inventan visitas ni reseñas.
 
 ## Idea futura: «Entender mi analítica» (solo educativa)
 

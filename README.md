@@ -37,6 +37,7 @@ Se busca contacto con investigadores, docentes técnicos, laboratorios y equipos
 ## Documentación
 
 - [Empezar a investigar](docs/empezar-a-investigar.md) — guía paso a paso para principiantes, con la tabla de las doce casillas, un ejemplo guiado con datos sintéticos y una plantilla lista para copiar
+- [Biblioteca Aurora Cell](docs/biblioteca.md) — biblioteca para aprender, laboratorio para practicar y escuela para empezar desde cero: seis fichas con fuentes fiables, glosario, ruta de estudio por niveles y plantillas en [docs/plantillas](docs/plantillas/)
 - [Resumen técnico](docs/resumen-tecnico.md)
 - [Impacto y propuesta de piloto](docs/impacto-y-piloto.md)
 - [Hoja de ruta](docs/hoja-de-ruta.md)

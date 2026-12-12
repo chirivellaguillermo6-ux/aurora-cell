@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#071018"/>
+  <circle cx="980" cy="120" r="260" fill="#0d9488" opacity="0.25"/>
+  <circle cx="120" cy="560" r="220" fill="#f59e0b" opacity="0.18"/>
+  <circle cx="170" cy="170" r="72" fill="none" stroke="#2dd4bf" stroke-width="10"/>
+  <circle cx="170" cy="170" r="30" fill="#f59e0b"/>
+  <text x="280" y="200" font-family="Segoe UI, Arial, sans-serif" font-size="92" font-weight="800" fill="#e8f2f7">Aurora Cell</text>
+  <text x="120" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="46" fill="#a9c2d1">Biblioteca para aprender, laboratorio para</text>
+  <text x="120" y="395" font-family="Segoe UI, Arial, sans-serif" font-size="46" fill="#a9c2d1">practicar e investigar con método, y escuela</text>
+  <text x="120" y="460" font-family="Segoe UI, Arial, sans-serif" font-size="46" fill="#a9c2d1">para empezar desde cero.</text>
+  <text x="120" y="555" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="700" fill="#2dd4bf">chirivellaguillermo6-ux.github.io/aurora-cell</text>
+</svg>
