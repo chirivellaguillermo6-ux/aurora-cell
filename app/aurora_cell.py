@@ -121,6 +121,95 @@ def parse_csv(text: str):
     return rows
 
 
+# Escenarios de investigación para explorar con datos SINTÉTICOS.
+# Son plantillas para ordenar preguntas, variables, comparaciones y
+# revisiones; no contienen datos de pacientes ni afirman resultados
+# médicos. Sirven para preparar, con investigadores, cómo se estudiaría
+# una línea antes de trabajar con datos reales y autorizados.
+RESEARCH_SCENARIOS = {
+    "placenta": {
+        "name": "Exploración sintética: placenta y células madre",
+        "question": (
+            "¿Cómo ordenar y comparar condiciones relacionadas con placenta "
+            "y cordón umbilical sin perder la procedencia de cada resultado?"
+        ),
+        "hypothesis": (
+            "Si cada condición registra sus variables, la versión de los "
+            "datos y su revisión, un equipo podrá repetir la comparación y "
+            "detectar qué cambió entre ejecuciones."
+        ),
+        "variables": [
+            "condición (A/B)", "tiempo", "valor relativo sintético",
+            "lote sintético", "versión de los datos", "nota de revisión",
+        ],
+        "filename": "placenta-sintetico.csv",
+        "csv": (
+            "condicion,tiempo_dias,valor_relativo_sintetico,lote_sintetico\n"
+            "A,0,1.00,L1\nA,1,1.18,L1\nA,2,1.39,L1\nA,3,1.62,L1\n"
+            "B,0,1.00,L2\nB,1,1.09,L2\nB,2,1.21,L2\nB,3,1.34,L2\n"
+        ),
+        "caution": (
+            "Datos sintéticos, inventados para practicar el método. No "
+            "describen tejido real ni ningún resultado clínico."
+        ),
+    },
+    "medula-osea-leucemia": {
+        "name": "Exploración sintética: médula ósea y leucemia",
+        "question": (
+            "¿Cómo comparar escenarios sintéticos de crecimiento celular "
+            "relacionados con la médula ósea y la leucemia manteniendo la "
+            "trazabilidad completa para revisarlos con investigadores?"
+        ),
+        "hypothesis": (
+            "Si cada escenario guarda parámetros, versión de los datos y "
+            "revisión, las diferencias entre condiciones podrán repetirse y "
+            "comprobarse antes de sacar ninguna conclusión."
+        ),
+        "variables": [
+            "condición (A/B)", "tiempo", "valor relativo sintético",
+            "lote sintético", "versión de los datos", "nota de revisión",
+        ],
+        "filename": "medula-osea-leucemia-sintetico.csv",
+        "csv": (
+            "condicion,tiempo_dias,valor_relativo_sintetico,lote_sintetico\n"
+            "A,0,1.00,M1\nA,1,1.25,M1\nA,2,1.55,M1\nA,3,1.90,M1\n"
+            "B,0,1.00,M2\nB,1,1.12,M2\nB,2,1.27,M2\nB,3,1.44,M2\n"
+        ),
+        "caution": (
+            "La leucemia afecta a la sangre y a la médula ósea (el interior "
+            "de los huesos), que no debe confundirse con la médula espinal. "
+            "Datos inventados para practicar el método; no describen a "
+            "ningún paciente ni ningún tratamiento. Son datos sintéticos."
+        ),
+    },
+}
+
+
+def create_research_scenario(db, key):
+    """Crea un proyecto de exploración con su CSV sintético ya importado."""
+    scenario = RESEARCH_SCENARIOS.get(key)
+    if scenario is None:
+        raise ValueError("Escenario de investigación no conocido")
+    hypothesis = (
+        scenario["hypothesis"]
+        + " Variables a registrar: " + ", ".join(scenario["variables"]) + ". "
+        + scenario["caution"]
+    )
+    project_id = create_project(
+        db, scenario["name"], scenario["question"], hypothesis
+    )
+    dataset = add_dataset(db, project_id, scenario["filename"], scenario["csv"])
+    return {
+        "id": project_id,
+        "scenario": key,
+        "name": scenario["name"],
+        "question": scenario["question"],
+        "variables": scenario["variables"],
+        "dataset": dataset,
+        "caution": scenario["caution"],
+    }
+
+
 def create_project(db, name, question, hypothesis):
     cur = db.execute(
         "INSERT INTO projects(name, question, hypothesis, created_at) VALUES (?, ?, ?, ?)",
@@ -302,6 +391,14 @@ pre{white-space:pre-wrap;background:#f4f6f7;padding:1rem;border-radius:10px;over
 <label>Pregunta <input id="question" value="¿Cómo cambia la carga del condensador al variar la resistencia?"></label>
 <label>Hipótesis <textarea id="hypothesis">Con mayor resistencia, el condensador tardará más en cargarse.</textarea></label>
 <button onclick="createProject()">Crear proyecto</button></section>
+<section><h2>1b. Escenarios de investigación para explorar</h2>
+<p>Plantillas con datos <strong>sintéticos</strong> para preparar, con investigadores, cómo se estudiarían estas líneas: pregunta, hipótesis, variables, comparación A/B y revisión, todo con procedencia. No contienen datos de pacientes ni prometen resultados médicos.</p>
+<div class="grid">
+<div><h3>Placenta y células madre</h3><p>Ordenar y comparar condiciones relacionadas con placenta y cordón umbilical sin perder qué versión produjo cada resultado.</p>
+<button onclick="createScenario('placenta')">Crear escenario placenta</button></div>
+<div><h3>Médula ósea y leucemia</h3><p>Comparar escenarios sintéticos de crecimiento celular con trazabilidad completa. La leucemia afecta a la sangre y a la médula ósea, no a la médula espinal.</p>
+<button onclick="createScenario('medula-osea-leucemia')">Crear escenario médula ósea</button></div>
+</div></section>
 <section><h2>2. Datos CSV sintéticos</h2>
 <textarea id="csv" rows="5">tiempo_s,tension_v
 0,0
@@ -326,6 +423,7 @@ let projectId=null;
 async function post(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
 function show(x){document.getElementById('out').textContent=typeof x==='string'?x:JSON.stringify(x,null,2)}
 async function createProject(){try{const j=await post('/api/projects',{name:name.value,question:question.value,hypothesis:hypothesis.value});projectId=j.id;show('Proyecto creado: '+projectId)}catch(e){show(e.message)}}
+async function createScenario(key){try{const j=await post('/api/scenarios',{scenario:key});projectId=j.id;show(j)}catch(e){show(e.message)}}
 async function importCsv(){try{show(await post('/api/datasets',{project_id:projectId,filename:'datos-sinteticos.csv',csv:csv.value}))}catch(e){show(e.message)}}
 async function simulate(){try{const base={project_id:projectId,capacitance:+cap.value,voltage:+volt.value,duration:+dur.value};const a=await post('/api/simulations',{...base,label:'A',resistance:+ra.value});const b=await post('/api/simulations',{...base,label:'B',resistance:+rb.value});show({A:a.summary,B:b.summary})}catch(e){show(e.message)}}
 async function report(){try{await post('/api/reviews',{project_id:projectId,note:review.value});const r=await fetch('/api/report?project_id='+projectId);show(await r.text())}catch(e){show(e.message)}}
@@ -394,6 +492,8 @@ class Handler(BaseHTTPRequestHandler):
             with connect() as db:
                 if self.path == "/api/projects":
                     result = {"id": create_project(db, data["name"], data["question"], data["hypothesis"])}
+                elif self.path == "/api/scenarios":
+                    result = create_research_scenario(db, data["scenario"])
                 elif self.path == "/api/datasets":
                     result = add_dataset(db, int(data["project_id"]), data["filename"], data["csv"])
                 elif self.path == "/api/simulations":

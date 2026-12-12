@@ -8,6 +8,7 @@ Prototipo local construido a partir de la documentación de Aurora Cell. Impleme
 4. Guardar una nota de revisión.
 5. Generar un informe Markdown con procedencia. Al generarlo, cada simulación se repite automáticamente desde sus parámetros guardados y el informe indica si la repetición coincide punto por punto con el resultado guardado (comprobación de repetibilidad).
 6. Descargar las simulaciones en CSV (una fila por punto, con los parámetros de cada condición) para abrirlas en una hoja de cálculo o graficarlas sin copiar datos a mano.
+7. Crear escenarios de investigación para explorar —placenta y células madre, y médula ósea y leucemia— con pregunta, hipótesis, variables a registrar y un CSV sintético ya importado con su huella. Son plantillas de método para preparar el trabajo con investigadores: no contienen datos de pacientes ni afirman resultados médicos.
 
 ## Ejecutar
 

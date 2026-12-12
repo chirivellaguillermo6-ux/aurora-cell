@@ -72,6 +72,22 @@ class AuroraCellTest(unittest.TestCase):
             self.assertGreater(final_a, final_b)
             db.close()
 
+    def test_research_scenarios_are_synthetic_and_traceable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db = aurora_cell.connect(Path(tmp) / "test.sqlite3")
+            for key in ("placenta", "medula-osea-leucemia"):
+                result = aurora_cell.create_research_scenario(db, key)
+                self.assertEqual(result["dataset"]["rows"], 8)
+                self.assertEqual(len(result["dataset"]["sha256"]), 64)
+                self.assertIn("sintétic", result["caution"].lower())
+                report = aurora_cell.build_report(db, result["id"])
+                self.assertIn(result["name"], report)
+                self.assertIn("Variables a registrar", report)
+                self.assertIn("no es un resultado médico", report)
+            with self.assertRaises(ValueError):
+                aurora_cell.create_research_scenario(db, "no-existe")
+            db.close()
+
 
 if __name__ == "__main__":
     unittest.main()
