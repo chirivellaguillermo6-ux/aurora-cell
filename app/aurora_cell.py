@@ -63,6 +63,18 @@ def connect(db_path: Path = DB_PATH) -> sqlite3.Connection:
             note TEXT NOT NULL,
             created_at TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS growth_simulations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            project_id INTEGER NOT NULL REFERENCES projects(id),
+            label TEXT NOT NULL,
+            scenario TEXT NOT NULL,
+            initial_value REAL NOT NULL,
+            growth_rate REAL NOT NULL,
+            capacity REAL NOT NULL,
+            duration_days REAL NOT NULL,
+            points_json TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
         """
     )
     return db
@@ -108,6 +120,57 @@ def summarize_simulation(resistance_ohm, capacitance_farad, source_voltage, poin
         "tau_s": round(resistance_ohm * capacitance_farad, 6),
         "final_voltage_v": final,
         "percent_of_source": round(100 * final / source_voltage, 2) if source_voltage else 0,
+    }
+
+
+# --- Laboratorio de crecimiento celular (modelo logístico, sintético) ---
+# Herramienta ejecutable para comparar condiciones A/B de crecimiento con
+# unidades relativas inventadas: sirve para practicar el método completo
+# (parámetros, comparación, repetibilidad, informe) antes de trabajar con
+# datos reales autorizados. No describe tejido ni pacientes reales.
+
+def simulate_growth(initial_value, growth_rate, capacity, duration_days,
+                    steps: int = 30):
+    """Crecimiento logístico: rápido al principio, se frena al acercarse
+    a la capacidad máxima del medio."""
+    if initial_value <= 0 or growth_rate <= 0 or capacity <= initial_value \
+            or duration_days <= 0:
+        raise ValueError(
+            "Valor inicial, ritmo y duración deben ser positivos y la "
+            "capacidad debe superar el valor inicial"
+        )
+    points = []
+    for i in range(steps + 1):
+        t = duration_days * i / steps
+        value = capacity / (
+            1 + ((capacity - initial_value) / initial_value)
+            * math.exp(-growth_rate * t)
+        )
+        points.append({"t_days": round(t, 6), "value": round(value, 6)})
+    return points
+
+
+def verify_growth(initial_value, growth_rate, capacity, duration_days,
+                  stored_points):
+    if not stored_points:
+        return False
+    try:
+        repeated = simulate_growth(
+            initial_value, growth_rate, capacity, duration_days,
+            steps=max(len(stored_points) - 1, 1),
+        )
+    except ValueError:
+        return False
+    return repeated == stored_points
+
+
+def summarize_growth(capacity, points):
+    final = points[-1]["value"] if points else 0
+    half = next((p["t_days"] for p in points if p["value"] >= capacity / 2), None)
+    return {
+        "final_value": final,
+        "percent_of_capacity": round(100 * final / capacity, 2) if capacity else 0,
+        "days_to_half_capacity": half,
     }
 
 
@@ -207,6 +270,67 @@ def create_research_scenario(db, key):
         "variables": scenario["variables"],
         "dataset": dataset,
         "caution": scenario["caution"],
+    }
+
+
+def add_growth_simulation(db, project_id, label, scenario, initial_value,
+                          growth_rate, capacity, duration_days):
+    points = simulate_growth(initial_value, growth_rate, capacity, duration_days)
+    cur = db.execute(
+        """INSERT INTO growth_simulations
+           (project_id, label, scenario, initial_value, growth_rate, capacity,
+            duration_days, points_json, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (project_id, label, scenario, initial_value, growth_rate, capacity,
+         duration_days, json.dumps(points), now()),
+    )
+    db.commit()
+    return {
+        "id": cur.lastrowid,
+        "label": label,
+        "scenario": scenario,
+        "points": points,
+        "summary": summarize_growth(capacity, points),
+    }
+
+
+def run_lab_scenario(db, key, rate_a=0.55, rate_b=0.35, initial_value=1.0,
+                     capacity=10.0, duration_days=10.0):
+    """Laboratorio completo en un paso, con datos sintéticos.
+
+    Crea el escenario de investigación, ejecuta las condiciones A y B de
+    crecimiento, guarda una revisión y devuelve el informe con la
+    comparación y la repetibilidad comprobada. Es la herramienta en
+    funcionamiento, no solo una plantilla.
+    """
+    created = create_research_scenario(db, key)
+    project_id = created["id"]
+    sim_a = add_growth_simulation(
+        db, project_id, "A", key, initial_value, rate_a, capacity, duration_days
+    )
+    sim_b = add_growth_simulation(
+        db, project_id, "B", key, initial_value, rate_b, capacity, duration_days
+    )
+    faster = "A" if rate_a > rate_b else ("B" if rate_b > rate_a else "ninguna")
+    db.execute(
+        "INSERT INTO reviews(project_id, note, created_at) VALUES (?, ?, ?)",
+        (project_id,
+         f"Laboratorio sintético ejecutado: condición {faster} con mayor ritmo "
+         f"de crecimiento (A={rate_a}/día, B={rate_b}/día). Comparar el informe "
+         "antes de sacar conclusiones; datos inventados, sin pacientes.",
+         now()),
+    )
+    db.commit()
+    return {
+        "id": project_id,
+        "scenario": key,
+        "name": created["name"],
+        "dataset": created["dataset"],
+        "A": sim_a["summary"],
+        "B": sim_b["summary"],
+        "faster": faster,
+        "caution": created["caution"],
+        "report": build_report(db, project_id),
     }
 
 
@@ -339,6 +463,39 @@ def build_report(db, project_id):
             f"- Mayor tensión final: {highest[0]} ({highest[1]['final_voltage_v']} V).",
             f"- Diferencia de tensión final entre la mayor y la menor: {difference} V.",
         ]
+    growth = db.execute(
+        "SELECT * FROM growth_simulations WHERE project_id = ? ORDER BY id",
+        (project_id,),
+    ).fetchall()
+    if growth:
+        lines += [
+            "",
+            "## Laboratorio de crecimiento celular (sintético)",
+            "",
+            "| Condición | Ritmo (/día) | Valor final | % de la capacidad | "
+            "Días hasta la mitad | Repetibilidad |",
+            "| --- | ---: | ---: | ---: | ---: | --- |",
+        ]
+        for sim in growth:
+            points = json.loads(sim["points_json"])
+            summary = summarize_growth(sim["capacity"], points)
+            reproducible = verify_growth(
+                sim["initial_value"], sim["growth_rate"], sim["capacity"],
+                sim["duration_days"], points,
+            )
+            half = summary["days_to_half_capacity"]
+            lines.append(
+                f"| {sim['label']} | {sim['growth_rate']} | "
+                f"{summary['final_value']} | "
+                f"{summary['percent_of_capacity']} % | "
+                f"{half if half is not None else '—'} | "
+                f"{'sí, coincide punto por punto' if reproducible else 'NO coincide'} |"
+            )
+        lines += [
+            "",
+            "Unidades relativas inventadas para practicar el método; "
+            "no describen tejido ni pacientes reales.",
+        ]
     lines += ["", "## Revisión"]
     lines += [
         f"- {review['note']} (registrada: {review['created_at']})" for review in reviews
@@ -398,7 +555,15 @@ pre{white-space:pre-wrap;background:#f4f6f7;padding:1rem;border-radius:10px;over
 <button onclick="createScenario('placenta')">Crear escenario placenta</button></div>
 <div><h3>Médula ósea y leucemia</h3><p>Comparar escenarios sintéticos de crecimiento celular con trazabilidad completa. La leucemia afecta a la sangre y a la médula ósea, no a la médula espinal.</p>
 <button onclick="createScenario('medula-osea-leucemia')">Crear escenario médula ósea</button></div>
-</div></section>
+</div>
+<h3>Laboratorio completo en un paso</h3>
+<p>Ejecuta el laboratorio entero: crea el escenario, importa su CSV sintético con huella, simula el crecimiento celular en dos condiciones A/B, guarda la revisión y genera el informe con comparación y repetibilidad comprobada. Unidades relativas inventadas; sin pacientes.</p>
+<label>Ritmo de crecimiento A (/día) <input id="ratea" type="number" step="0.05" value="0.55"></label>
+<label>Ritmo de crecimiento B (/día) <input id="rateb" type="number" step="0.05" value="0.35"></label>
+<label>Duración (días) <input id="labdays" type="number" value="10"></label>
+<button onclick="runLab('placenta')">Ejecutar laboratorio placenta</button>
+<button onclick="runLab('medula-osea-leucemia')">Ejecutar laboratorio médula ósea</button>
+</section>
 <section><h2>2. Datos CSV sintéticos</h2>
 <textarea id="csv" rows="5">tiempo_s,tension_v
 0,0
@@ -424,6 +589,7 @@ async function post(path,data){const r=await fetch(path,{method:'POST',headers:{
 function show(x){document.getElementById('out').textContent=typeof x==='string'?x:JSON.stringify(x,null,2)}
 async function createProject(){try{const j=await post('/api/projects',{name:name.value,question:question.value,hypothesis:hypothesis.value});projectId=j.id;show('Proyecto creado: '+projectId)}catch(e){show(e.message)}}
 async function createScenario(key){try{const j=await post('/api/scenarios',{scenario:key});projectId=j.id;show(j)}catch(e){show(e.message)}}
+async function runLab(key){try{const j=await post('/api/lab',{scenario:key,rate_a:+ratea.value,rate_b:+rateb.value,duration_days:+labdays.value});projectId=j.id;show(j.report)}catch(e){show(e.message)}}
 async function importCsv(){try{show(await post('/api/datasets',{project_id:projectId,filename:'datos-sinteticos.csv',csv:csv.value}))}catch(e){show(e.message)}}
 async function simulate(){try{const base={project_id:projectId,capacitance:+cap.value,voltage:+volt.value,duration:+dur.value};const a=await post('/api/simulations',{...base,label:'A',resistance:+ra.value});const b=await post('/api/simulations',{...base,label:'B',resistance:+rb.value});show({A:a.summary,B:b.summary})}catch(e){show(e.message)}}
 async function report(){try{await post('/api/reviews',{project_id:projectId,note:review.value});const r=await fetch('/api/report?project_id='+projectId);show(await r.text())}catch(e){show(e.message)}}
@@ -494,6 +660,13 @@ class Handler(BaseHTTPRequestHandler):
                     result = {"id": create_project(db, data["name"], data["question"], data["hypothesis"])}
                 elif self.path == "/api/scenarios":
                     result = create_research_scenario(db, data["scenario"])
+                elif self.path == "/api/lab":
+                    result = run_lab_scenario(
+                        db, data["scenario"],
+                        rate_a=float(data.get("rate_a", 0.55)),
+                        rate_b=float(data.get("rate_b", 0.35)),
+                        duration_days=float(data.get("duration_days", 10)),
+                    )
                 elif self.path == "/api/datasets":
                     result = add_dataset(db, int(data["project_id"]), data["filename"], data["csv"])
                 elif self.path == "/api/simulations":

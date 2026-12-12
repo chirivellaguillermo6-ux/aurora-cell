@@ -88,6 +88,25 @@ class AuroraCellTest(unittest.TestCase):
                 aurora_cell.create_research_scenario(db, "no-existe")
             db.close()
 
+    def test_lab_scenario_runs_end_to_end(self):
+        points = aurora_cell.simulate_growth(1.0, 0.55, 10.0, 10.0)
+        self.assertEqual(points[0]["value"], 1.0)
+        self.assertLess(points[-1]["value"], 10.0)
+        self.assertGreater(points[-1]["value"], 9.0)
+        self.assertTrue(aurora_cell.verify_growth(1.0, 0.55, 10.0, 10.0, points))
+        tampered = [dict(p) for p in points]
+        tampered[-1]["value"] = 0
+        self.assertFalse(aurora_cell.verify_growth(1.0, 0.55, 10.0, 10.0, tampered))
+        with tempfile.TemporaryDirectory() as tmp:
+            db = aurora_cell.connect(Path(tmp) / "test.sqlite3")
+            result = aurora_cell.run_lab_scenario(db, "medula-osea-leucemia")
+            self.assertEqual(result["faster"], "A")
+            self.assertGreater(result["A"]["final_value"], result["B"]["final_value"])
+            self.assertIn("Laboratorio de crecimiento celular", result["report"])
+            self.assertIn("sí, coincide punto por punto", result["report"])
+            self.assertIn("no es un resultado médico", result["report"])
+            db.close()
+
 
 if __name__ == "__main__":
     unittest.main()
