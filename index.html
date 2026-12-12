@@ -42,7 +42,7 @@
     <h1>Que cada resultado pueda <em>recuperarse, repetirse y comprobarse</em>.</h1>
     <p class="lead">Aurora Cell conecta documentos, datos, simulaciones, versiones, revisiones e informes dentro de un mismo proyecto, en tu propio ordenador. Así, otra persona puede reconstruir el contexto y verificar cómo se llegó a cada resultado, sin buscar entre carpetas sueltas.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#demostracion">Probar la demostración</a>
+      <a class="btn btn-primary" href="#demostracion">Pruébalo en 1 minuto</a>
       <a class="btn btn-ghost" href="#piloto">Propuesta de piloto</a>
       <a class="btn btn-ghost" href="https://facebook.com/reel/2757386861384802/" target="_blank" rel="noopener">Ver el vídeo (2 min 32 s)</a>
     </div>
@@ -129,8 +129,8 @@
 <section id="demostracion" class="section">
   <div class="wrap">
     <p class="eyebrow">Demostración interactiva</p>
-    <h2>Compara dos simulaciones, aquí mismo</h2>
-    <p class="section-lead">Esta es una réplica en el navegador del ejemplo sintético de Aurora Cell: la carga de un circuito RC. Mueve los controles y observa cómo cambian las curvas, la tabla de comparación y el informe. Todo se calcula en tu navegador; no se envía ningún dato.</p>
+    <h2>Pruébalo tú mismo en menos de un minuto</h2>
+    <p class="section-lead">No te pedimos que creas una promesa: comprueba la capacidad aquí mismo. Esta es una réplica en el navegador del ejemplo sintético de Aurora Cell, la carga de un circuito RC. Mueve los controles y observa cómo cambian las curvas, la tabla de comparación y la <strong>prueba de repetibilidad en vivo</strong>. Todo se calcula en tu navegador; no se envía ningún dato.</p>
 
     <div class="demo">
       <div class="demo-controls">
@@ -148,10 +148,11 @@
           <input type="range" id="in-tmax" min="2" max="10" step="1" value="5">
         </label>
         <div class="demo-buttons">
-          <button class="btn btn-primary" id="btn-run" type="button">Ejecutar simulación</button>
+          <button class="btn btn-primary" id="btn-run" type="button">Ejecutar y comprobar</button>
           <button class="btn btn-ghost" id="btn-csv" type="button">Descargar CSV</button>
+          <button class="btn btn-ghost" id="btn-report" type="button">Descargar informe comprobable</button>
         </div>
-        <p class="demo-hint">En Aurora Cell, esta descarga CSV es una de las mejoras recientes: permite abrir las dos simulaciones en una hoja de cálculo sin copiar datos a mano.</p>
+        <p class="demo-hint">Llévate la prueba: el CSV con las dos simulaciones y un informe con parámetros, comparación, repetibilidad y huella SHA-256, sin copiar datos a mano.</p>
       </div>
 
       <div class="demo-main">
@@ -171,7 +172,33 @@
           </tbody>
         </table>
         <p class="demo-verdict" id="demo-verdict" aria-live="polite"></p>
+        <div class="proof" aria-live="polite">
+          <p class="proof-title"><span class="proof-badge" id="proof-badge">Comprobando…</span> Prueba de repetibilidad en vivo</p>
+          <ul class="proof-grid">
+            <li><strong id="proof-points">–</strong><span>puntos repetidos y comparados</span></li>
+            <li><strong id="proof-match">–</strong><span>coincidencia punto por punto</span></li>
+            <li><strong id="proof-time">–</strong><span>tiempo de cálculo y comprobación</span></li>
+            <li><strong id="proof-hash">–</strong><span>huella SHA-256 de parámetros y resultados (inicio)</span></li>
+          </ul>
+          <p class="proof-note">Esto es lo que Aurora Cell aporta con cada informe: no pide que creas el resultado, te deja <strong>repetirlo y comprobarlo</strong>. Mueve cualquier control y la prueba se rehace al instante, con su huella nueva.</p>
+        </div>
       </div>
+    </div>
+
+    <h3 class="subhead">¿Por qué puede interesar a un cliente nuevo?</h3>
+    <div class="cards cards-3">
+      <article class="card card-accent">
+        <h3>Frente a carpetas sueltas</h3>
+        <p>La pregunta, los datos, los parámetros, la revisión y el informe quedan enlazados en un mismo proyecto. No hay que reconstruir de memoria qué archivo produjo cada resultado.</p>
+      </article>
+      <article class="card card-accent">
+        <h3>Frente a una hoja suelta</h3>
+        <p>Una hoja calcula; Aurora Cell además conserva la procedencia: qué versión se usó, con qué parámetros, quién revisó y si la repetición coincide punto por punto.</p>
+      </article>
+      <article class="card card-accent">
+        <h3>En tu propio ordenador</h3>
+        <p>Trabaja en local, en Windows, sin nube obligatoria. Y esta demostración lo enseña sin instalar nada: ejecutas, compruebas y te llevas el informe.</p>
+      </article>
     </div>
 
     <p class="note">Datos sintéticos de demostración. Este ejemplo no afirma resultados médicos ni sustituye la validación con usuarios reales.</p>

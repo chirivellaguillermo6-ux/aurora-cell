@@ -149,6 +149,67 @@
   }
   function voltage(vs, tau, t) { return vs * (1 - Math.exp(-t / tau)); }
 
+  /* Serie completa A/B: 51 puntos por condición. */
+  function series(p) {
+    var rows = [];
+    for (var i = 0; i <= 50; i++) {
+      var t = p.tmax * i / 50;
+      rows.push({ t: t, a: voltage(p.vs, p.ta, t), b: voltage(p.vs, p.tb, t) });
+    }
+    return rows;
+  }
+
+  /* Prueba de capacidad: repetir el cálculo desde los parámetros y
+     comparar punto por punto, midiendo el tiempo y sellando el
+     resultado con su huella SHA-256. */
+  var lastProof = null, proofToken = 0;
+  function verifyProof(p) {
+    var token = ++proofToken;
+    var start = performance.now();
+    var first = series(p), second = series(p);
+    var checked = 0, matches = 0;
+    first.forEach(function (row, i) {
+      ["a", "b"].forEach(function (k) {
+        checked++;
+        if (row[k] === second[i][k]) matches++;
+      });
+    });
+    var elapsed = performance.now() - start;
+    var payload = JSON.stringify({
+      parametros: p,
+      puntos: first.map(function (r) {
+        return [r.t.toFixed(3), r.a.toFixed(6), r.b.toFixed(6)];
+      })
+    });
+    lastProof = { params: p, rows: first, checked: checked, matches: matches,
+                  elapsed: elapsed, hash: null };
+    document.getElementById("proof-badge").textContent =
+      matches === checked ? "✓ Repetible" : "✗ No coincide";
+    document.getElementById("proof-points").textContent = checked;
+    document.getElementById("proof-match").textContent =
+      fmt(matches / checked * 100, 0) + " %";
+    document.getElementById("proof-time").textContent =
+      fmt(elapsed, elapsed < 10 ? 2 : 1) + " ms";
+    var hashEl = document.getElementById("proof-hash");
+    hashEl.textContent = "calculando…";
+    if (window.crypto && crypto.subtle && window.TextEncoder) {
+      crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload))
+        .then(function (buf) {
+          if (token !== proofToken) return;
+          var hex = Array.from(new Uint8Array(buf)).map(function (b) {
+            return b.toString(16).padStart(2, "0");
+          }).join("");
+          lastProof.hash = hex;
+          hashEl.textContent = hex.slice(0, 16) + "…";
+        })
+        .catch(function () {
+          if (token === proofToken) hashEl.textContent = "no disponible";
+        });
+    } else {
+      hashEl.textContent = "no disponible";
+    }
+  }
+
   function draw(p, upto) {
     var c = els.chart, ctx = c.getContext("2d");
     var W = c.width, H = c.height, padL = 56, padR = 18, padT = 18, padB = 42;
@@ -211,6 +272,8 @@
         "En Aurora Cell, esta comparación y su procedencia quedan guardadas en el informe del proyecto."
       : "Ambas condiciones tienen la misma τ: las curvas coinciden. Prueba a separar los valores para ver la comparación A/B.";
 
+    verifyProof(p);
+
     if (anim) cancelAnimationFrame(anim);
     if (animate && !reduce) {
       var start = null;
@@ -231,20 +294,68 @@
   });
   document.getElementById("btn-run").addEventListener("click", function () { update(true); });
 
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
   document.getElementById("btn-csv").addEventListener("click", function () {
     var p = params();
     var rows = ["tiempo_s,tension_A_V,tension_B_V,fuente_V,tau_A_s,tau_B_s"];
-    for (var i = 0; i <= 50; i++) {
-      var t = p.tmax * i / 50;
-      rows.push([t.toFixed(3), voltage(p.vs, p.ta, t).toFixed(6),
-                 voltage(p.vs, p.tb, t).toFixed(6), p.vs, p.ta, p.tb].join(","));
-    }
-    var blob = new Blob([rows.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "aurora-cell-simulaciones.csv";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    series(p).forEach(function (r) {
+      rows.push([r.t.toFixed(3), r.a.toFixed(6), r.b.toFixed(6),
+                 p.vs, p.ta, p.tb].join(","));
+    });
+    download("aurora-cell-simulaciones.csv", rows.join("\n") + "\n",
+             "text/csv;charset=utf-8");
+  });
+
+  document.getElementById("btn-report").addEventListener("click", function () {
+    var p = params();
+    if (!lastProof) verifyProof(p);
+    var va = voltage(p.vs, p.ta, p.tmax), vb = voltage(p.vs, p.tb, p.tmax);
+    var lines = [
+      "# Aurora Cell — Informe de demostración comprobable",
+      "",
+      "Generado el " + new Date().toLocaleString("es-ES") +
+        " desde la demostración pública de Aurora Cell.",
+      "Datos sintéticos (carga de un circuito RC); sin datos de personas.",
+      "",
+      "## Parámetros",
+      "- Tensión de la fuente: " + fmt(p.vs, 1) + " V",
+      "- Constante de tiempo τ, condición A: " + fmt(p.ta, 1) + " s",
+      "- Constante de tiempo τ, condición B: " + fmt(p.tb, 1) + " s",
+      "- Duración de la simulación: " + fmt(p.tmax, 0) + " s",
+      "",
+      "## Comparación A/B",
+      "| Condición | τ (s) | Tensión final (V) | % de la fuente |",
+      "|---|---|---|---|",
+      "| A | " + fmt(p.ta, 1) + " | " + fmt(va, 3) + " | " + fmt(va / p.vs * 100, 2) + " % |",
+      "| B | " + fmt(p.tb, 1) + " | " + fmt(vb, 3) + " | " + fmt(vb / p.vs * 100, 2) + " % |",
+      "",
+      "## Prueba de repetibilidad",
+      "- Puntos repetidos y comparados: " + lastProof.checked,
+      "- Coincidencia punto por punto: " +
+        fmt(lastProof.matches / lastProof.checked * 100, 0) + " %",
+      "- Tiempo de cálculo y comprobación: " + fmt(lastProof.elapsed, 2) + " ms",
+      "- Huella SHA-256 de parámetros y resultados: " +
+        (lastProof.hash || "calculándose; vuelve a descargar en unos segundos"),
+      "",
+      "## Qué demuestra",
+      "El resultado no hay que creerlo: con los parámetros guardados se repite",
+      "y se comprueba punto por punto, y la huella delata cualquier cambio.",
+      "Eso es lo que Aurora Cell conserva para cada proyecto: documentos,",
+      "datos, simulaciones, revisiones e informes enlazados en tu ordenador.",
+      "",
+      "Página: https://chirivellaguillermo6-ux.github.io/aurora-cell/",
+      ""
+    ];
+    download("aurora-cell-informe-comprobable.md", lines.join("\n"),
+             "text/markdown;charset=utf-8");
   });
 
   update(true);

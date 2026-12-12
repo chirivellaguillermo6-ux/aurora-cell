@@ -103,6 +103,15 @@ p{margin:0 0 1em}
 .demo-table th:first-child{text-align:left}
 .demo-verdict{margin-top:1rem;font-size:1.05rem;color:var(--ink)}
 .demo-verdict strong{color:var(--teal)}
+.proof{margin-top:1.2rem;background:var(--bg2);border:1px solid var(--teal-dark);border-radius:12px;padding:1.1rem 1.2rem}
+.proof-title{font-weight:800;font-size:1.05rem;margin-bottom:.9rem}
+.proof-badge{display:inline-block;background:var(--teal);color:#04211c;border-radius:999px;padding:.15rem .8rem;margin-right:.5rem}
+.proof-grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.9rem;margin:0;padding:0}
+.proof-grid li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.8rem .9rem}
+.proof-grid strong{display:block;font-size:1.35rem;color:var(--amber2);font-variant-numeric:tabular-nums;word-break:break-all}
+.proof-grid span{color:var(--muted);font-size:.9rem}
+.proof-note{color:var(--muted);margin:.9rem 0 0}
+.proof-note strong{color:var(--teal)}
 
 /* Panels / split */
 .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.1rem;margin-top:2rem}
