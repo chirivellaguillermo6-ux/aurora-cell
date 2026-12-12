@@ -399,3 +399,66 @@
         "<a href=\"https://github.com/chirivellaguillermo6-ux/aurora-cell/commits/main\">repositorio de GitHub</a>.</p></li>";
     });
 })();
+
+/* ---------- Vídeo explicativo incrustado ---------- */
+(function () {
+  var video = document.getElementById("aurora-video");
+  var button = document.getElementById("video-load");
+  var status = document.getElementById("video-status");
+  if (!video || !button) return;
+
+  function chunkUrl(n) {
+    var padded = ("00" + n).slice(-3);
+    return "assets/video-chunks/aurora-cell-video-explicativo.mp4.b64-" + padded + ".txt";
+  }
+  function decodeBase64(text) {
+    var binary = window.atob(text.replace(/\s/g, ""));
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+  function loadVideo() {
+    var total = parseInt(video.getAttribute("data-video-chunks"), 10) || 0;
+    var parts = new Array(total);
+    var done = 0;
+    button.disabled = true;
+    button.querySelector("span:last-child").textContent = "Cargando el vídeo…";
+    status.textContent = "Cargando el vídeo, un momento…";
+
+    var requests = [];
+    for (var n = 1; n <= total; n++) {
+      (function (index) {
+        requests.push(fetch(chunkUrl(index))
+          .then(function (r) {
+            if (!r.ok) throw new Error("No se pudo cargar una parte del vídeo");
+            return r.text();
+          })
+          .then(function (text) {
+            parts[index - 1] = decodeBase64(text);
+            done += 1;
+            status.textContent = "Cargando el vídeo… " + Math.round(done / total * 100) + " %";
+          }));
+      })(n);
+    }
+
+    Promise.all(requests)
+      .then(function () {
+        var blob = new Blob(parts, { type: "video/mp4" });
+        video.src = URL.createObjectURL(blob);
+        video.load();
+        button.hidden = true;
+        status.textContent = "Vídeo listo. Pulsa reproducir cuando quieras.";
+        var play = video.play();
+        if (play && play.catch) play.catch(function () {
+          status.textContent = "Vídeo listo. Pulsa el botón de reproducir del reproductor.";
+        });
+      })
+      .catch(function () {
+        button.disabled = false;
+        button.querySelector("span:last-child").textContent = "Intentar cargar el vídeo otra vez";
+        status.textContent = "No se pudo cargar el vídeo aquí. Puedes verlo también en Facebook con el enlace de esta sección.";
+      });
+  }
+
+  button.addEventListener("click", loadVideo);
+})();

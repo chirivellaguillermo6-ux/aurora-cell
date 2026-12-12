@@ -31,6 +31,7 @@
   </a>
   <nav class="tabs" aria-label="Secciones de la página">
     <a href="#inicio">Inicio</a>
+    <a href="#video">Vídeo</a>
     <a href="#que-es">Qué es</a>
     <a href="#historia">Historia</a>
     <a href="#como-funciona">Cómo funciona</a>
@@ -59,7 +60,7 @@
     <div class="hero-actions">
       <a class="btn btn-primary" href="#demostracion">Pruébalo en 1 minuto</a>
       <a class="btn btn-ghost" href="#piloto">Propuesta de piloto</a>
-      <a class="btn btn-ghost" href="https://facebook.com/reel/2757386861384802/" target="_blank" rel="noopener">Ver el vídeo (2 min 32 s)</a>
+      <a class="btn btn-ghost" href="#video">Ver el vídeo (2 min 32 s)</a>
     </div>
     <ul class="hero-stats" aria-label="Datos clave del proyecto">
       <li><strong>62 + 32</strong><span>pruebas documentadas de Hub/CORE y Consola</span></li>
@@ -68,6 +69,35 @@
       <li><strong>Datos sintéticos</strong><span>demostración sin datos de personas</span></li>
     </ul>
     <p class="hero-note">Creado por <strong>Juan Miguel Guillem Chirivella</strong>. Buscamos docencia técnica, laboratorios universitarios y equipos pequeños de I+D que quieran verlo, probarlo con datos sintéticos y darnos su opinión sincera.</p>
+  </div>
+</section>
+
+<!-- ============ VÍDEO ============ -->
+<section id="video" class="section section-video">
+  <div class="wrap video-layout">
+    <div class="video-copy">
+      <p class="eyebrow">Vídeo explicativo</p>
+      <h2>Aurora Cell en 2 minutos 32 segundos</h2>
+      <p class="section-lead">Mira de qué va Aurora Cell sin salir de esta página: Juan Miguel Guillem Chirivella presenta el proyecto y se ve el proceso completo, desde importar datos y simular hasta comparar condiciones y generar un informe comprobable.</p>
+      <p class="section-lead">Es una presentación con datos sintéticos de demostración. Después del vídeo puedes probar tú mismo la demostración interactiva o leer la historia de por qué nació Aurora Cell.</p>
+      <div class="hero-actions video-actions">
+        <a class="btn btn-primary" href="#demostracion">Probar la demostración</a>
+        <a class="btn btn-ghost" href="https://facebook.com/reel/2757386861384802/" target="_blank" rel="noopener">Ver también en Facebook</a>
+      </div>
+    </div>
+    <figure class="video-figure">
+      <div class="video-frame">
+        <video id="aurora-video" class="video-player" controls preload="metadata" playsinline poster="https://aurora-cell.vercel.app/assets/aurora-cell-video-portada.jpg" title="Vídeo explicativo de Aurora Cell" aria-label="Vídeo explicativo de Aurora Cell, de 2 minutos y 32 segundos" data-video-chunks="55">
+          Tu navegador no puede reproducir este vídeo. Puedes verlo en <a href="https://facebook.com/reel/2757386861384802/" target="_blank" rel="noopener">Facebook</a>.
+        </video>
+        <button class="video-load" id="video-load" type="button" aria-controls="aurora-video">
+          <span class="video-load-icon" aria-hidden="true">▶</span>
+          <span>Cargar y ver el vídeo</span>
+        </button>
+      </div>
+      <figcaption>Vídeo explicativo de Aurora Cell · Duración: 2 min 32 s</figcaption>
+      <p class="video-status" id="video-status" aria-live="polite"></p>
+    </figure>
   </div>
 </section>
 
@@ -539,6 +569,7 @@
       <article class="card doc-card">
         <h3>Vídeo explicativo</h3>
         <p>Presentación con voz e interacción simulada del proceso completo: importar, simular, comparar e informar. 2 minutos 32 segundos.</p>
+        <a class="btn btn-ghost" href="#video">Ver en esta página</a>
         <a class="btn btn-ghost" href="https://facebook.com/reel/2757386861384802/" target="_blank" rel="noopener">Ver en Facebook</a>
       </article>
       <article class="card doc-card">
