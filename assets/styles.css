@@ -113,6 +113,18 @@ p{margin:0 0 1em}
 .proof-note{color:var(--muted);margin:.9rem 0 0}
 .proof-note strong{color:var(--teal)}
 
+/* Guide table (Empezar a investigar) */
+.guide-table-wrap{overflow-x:auto;margin-top:2rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem 1.4rem}
+.guide-table{width:100%;border-collapse:collapse;min-width:560px}
+.guide-table caption{text-align:left;font-weight:700;margin-bottom:.6rem;color:var(--amber2)}
+.guide-table th,.guide-table td{padding:.65rem .7rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.guide-table thead th{color:var(--teal);text-transform:uppercase;letter-spacing:.06em;font-size:.82rem}
+.guide-table tbody th{color:var(--amber2);font-variant-numeric:tabular-nums;width:3rem}
+.guide-table td{color:var(--muted)}
+.guide-table td strong{color:var(--ink)}
+.guide-table tbody tr:last-child th,.guide-table tbody tr:last-child td{border-bottom:none}
+.panel p{color:var(--muted)}
+
 /* Panels / split */
 .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.1rem;margin-top:2rem}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1.5rem}

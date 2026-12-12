@@ -12,6 +12,7 @@ Su objetivo es la trazabilidad: que otra persona pueda recuperar el contexto, re
 - Laboratorios universitarios
 - Equipos pequeños de I+D
 - Revisión interna de resultados computacionales
+- Personas novatas con curiosidad por investigar, guiadas paso a paso con la tabla de [Empezar a investigar](docs/empezar-a-investigar.md)
 
 ## Qué permite explorar
 
@@ -35,6 +36,7 @@ Se busca contacto con investigadores, docentes técnicos, laboratorios y equipos
 
 ## Documentación
 
+- [Empezar a investigar](docs/empezar-a-investigar.md) — guía paso a paso para principiantes, con la tabla de las doce casillas, un ejemplo guiado con datos sintéticos y una plantilla lista para copiar
 - [Resumen técnico](docs/resumen-tecnico.md)
 - [Impacto y propuesta de piloto](docs/impacto-y-piloto.md)
 - [Hoja de ruta](docs/hoja-de-ruta.md)
