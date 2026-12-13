@@ -10,6 +10,7 @@ Prototipo local construido a partir de la documentación de Aurora Cell. Impleme
 6. Descargar las simulaciones en CSV (una fila por punto, con los parámetros de cada condición) para abrirlas en una hoja de cálculo o graficarlas sin copiar datos a mano.
 7. Crear escenarios de investigación para explorar —placenta y células madre, y médula ósea y leucemia— con pregunta, hipótesis, variables a registrar y un CSV sintético ya importado con su huella. Son plantillas de método para preparar el trabajo con investigadores: no contienen datos de pacientes ni afirman resultados médicos.
 8. Ejecutar el laboratorio completo en un paso: crea el escenario, simula el crecimiento celular (modelo logístico, unidades relativas sintéticas) en dos condiciones A/B con ritmos ajustables, guarda la revisión y genera el informe con la comparación —valor final, porcentaje de la capacidad y días hasta la mitad— y la repetibilidad comprobada punto por punto.
+9. Descargar también el crecimiento A/B en CSV (una fila por punto, con escenario y parámetros de cada condición) para graficarlo o compararlo en una hoja de cálculo sin copiar la tabla del informe a mano.
 
 ## Ejecutar
 

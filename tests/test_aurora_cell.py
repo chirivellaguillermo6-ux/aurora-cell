@@ -105,6 +105,20 @@ class AuroraCellTest(unittest.TestCase):
             self.assertIn("Laboratorio de crecimiento celular", result["report"])
             self.assertIn("sí, coincide punto por punto", result["report"])
             self.assertIn("no es un resultado médico", result["report"])
+            exported = aurora_cell.build_growth_csv(db, result["id"])
+            lines = exported.strip().splitlines()
+            self.assertEqual(
+                lines[0],
+                "condicion,escenario,valor_inicial,ritmo_por_dia,"
+                "capacidad,tiempo_dias,valor_relativo_sintetico",
+            )
+            # 31 puntos por condición (0 a 10 días) y dos condiciones.
+            self.assertEqual(len(lines), 1 + 2 * 31)
+            self.assertTrue(lines[1].startswith("A,medula-osea-leucemia,"))
+            self.assertTrue(lines[-1].startswith("B,medula-osea-leucemia,"))
+            final_a = float(lines[31].rsplit(",", 1)[1])
+            final_b = float(lines[-1].rsplit(",", 1)[1])
+            self.assertGreater(final_a, final_b)
             db.close()
 
 

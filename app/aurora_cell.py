@@ -530,6 +530,35 @@ def build_simulations_csv(db, project_id):
     return output.getvalue()
 
 
+def build_growth_csv(db, project_id):
+    """Exporta el laboratorio de crecimiento A/B a CSV reutilizable.
+
+    Una fila por punto, con escenario y parámetros de cada condición, para
+    abrirlo en una hoja de cálculo, graficarlo o compararlo sin copiar la
+    tabla del informe a mano. Unidades relativas sintéticas.
+    """
+    simulations = db.execute(
+        "SELECT * FROM growth_simulations WHERE project_id = ? ORDER BY id",
+        (project_id,),
+    ).fetchall()
+    if not simulations:
+        raise ValueError("Sin simulaciones de crecimiento que exportar")
+    output = io.StringIO()
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(
+        ["condicion", "escenario", "valor_inicial", "ritmo_por_dia",
+         "capacidad", "tiempo_dias", "valor_relativo_sintetico"]
+    )
+    for sim in simulations:
+        for point in json.loads(sim["points_json"]):
+            writer.writerow(
+                [sim["label"], sim["scenario"], sim["initial_value"],
+                 sim["growth_rate"], sim["capacity"], point["t_days"],
+                 point["value"]]
+            )
+    return output.getvalue()
+
+
 INDEX_HTML = """<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aurora Cell</title>
@@ -563,6 +592,7 @@ pre{white-space:pre-wrap;background:#f4f6f7;padding:1rem;border-radius:10px;over
 <label>Duración (días) <input id="labdays" type="number" value="10"></label>
 <button onclick="runLab('placenta')">Ejecutar laboratorio placenta</button>
 <button onclick="runLab('medula-osea-leucemia')">Ejecutar laboratorio médula ósea</button>
+<button onclick="downloadGrowthCsv()">Descargar crecimiento A/B en CSV</button>
 </section>
 <section><h2>2. Datos CSV sintéticos</h2>
 <textarea id="csv" rows="5">tiempo_s,tension_v
@@ -594,6 +624,7 @@ async function importCsv(){try{show(await post('/api/datasets',{project_id:proje
 async function simulate(){try{const base={project_id:projectId,capacitance:+cap.value,voltage:+volt.value,duration:+dur.value};const a=await post('/api/simulations',{...base,label:'A',resistance:+ra.value});const b=await post('/api/simulations',{...base,label:'B',resistance:+rb.value});show({A:a.summary,B:b.summary})}catch(e){show(e.message)}}
 async function report(){try{await post('/api/reviews',{project_id:projectId,note:review.value});const r=await fetch('/api/report?project_id='+projectId);show(await r.text())}catch(e){show(e.message)}}
 function downloadCsv(){if(!projectId){show('Crea primero el proyecto.');return}window.location='/api/simulations.csv?project_id='+projectId}
+function downloadGrowthCsv(){if(!projectId){show('Ejecuta primero un laboratorio.');return}window.location='/api/growth.csv?project_id='+projectId}
 </script></body></html>"""
 
 
@@ -645,6 +676,25 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header(
                 "Content-Disposition",
                 'attachment; filename="aurora-cell-simulaciones.csv"',
+            )
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if parsed.path == "/api/growth.csv":
+            from urllib.parse import parse_qs
+            try:
+                project_id = int(parse_qs(parsed.query)["project_id"][0])
+                with connect() as db:
+                    body = build_growth_csv(db, project_id).encode("utf-8")
+            except Exception as exc:
+                self.send_json({"error": str(exc)}, 400)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/csv; charset=utf-8")
+            self.send_header(
+                "Content-Disposition",
+                'attachment; filename="aurora-cell-crecimiento-ab.csv"',
             )
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
