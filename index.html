@@ -36,6 +36,7 @@
     <a href="#historia">Historia</a>
     <a href="#como-funciona">Cómo funciona</a>
     <a href="#demostracion">Demostración</a>
+    <a href="#pruebas-en-vivo">Pruebas en vivo</a>
     <a href="#investigacion">Investigación</a>
     <a href="#empezar-investigar">Empezar a investigar</a>
     <a href="#biblioteca">Biblioteca</a>
@@ -58,7 +59,8 @@
     <h1>Que cada resultado pueda <em>recuperarse, repetirse y comprobarse</em>.</h1>
     <p class="lead"><strong>Biblioteca para aprender, laboratorio para practicar e investigar con método, y escuela para empezar desde cero.</strong> Aurora Cell conecta documentos, datos, simulaciones, versiones, revisiones e informes dentro de un mismo proyecto, en tu propio ordenador. Así, otra persona puede reconstruir el contexto y verificar cómo se llegó a cada resultado, sin buscar entre carpetas sueltas.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#demostracion">Pruébalo en 1 minuto</a>
+      <a class="btn btn-primary" href="#pruebas-en-vivo">▶ Pruebas en vivo</a>
+      <a class="btn btn-ghost" href="#demostracion">Demostración A/B</a>
       <a class="btn btn-ghost" href="#piloto">Propuesta de piloto</a>
       <a class="btn btn-ghost" href="#video">Ver el vídeo (2 min 32 s)</a>
     </div>
@@ -265,6 +267,53 @@
     </div>
 
     <p class="note">Datos sintéticos de demostración. Este ejemplo no afirma resultados médicos ni sustituye la validación con usuarios reales.</p>
+  </div>
+</section>
+
+<!-- ============ PRUEBAS EN VIVO ============ -->
+<section id="pruebas-en-vivo" class="section section-live">
+  <div class="wrap">
+    <p class="eyebrow">Pruebas en vivo</p>
+    <h2>Míralo comprobarse delante de ti</h2>
+    <p class="section-lead">Pulsa el botón y Aurora Cell ejecutará <strong>cuatro comprobaciones reales en tu navegador</strong>, paso a paso, con datos sintéticos: repetibilidad A/B, huella SHA-256, comparación con gráfica y un informe con procedencia generado al momento. No son las pruebas del programa completo de escritorio: son el método de Aurora Cell funcionando aquí, sin instalar nada y sin enviar datos.</p>
+    <div class="live-panel">
+      <div class="live-head">
+        <button class="btn btn-primary btn-live" id="btn-live-tests" type="button">▶ Ejecutar las pruebas en vivo</button>
+        <p class="live-status" id="live-status" aria-live="polite">Listas para ejecutarse. Tardan unos segundos.</p>
+      </div>
+      <div class="live-progress" aria-hidden="true"><div id="live-progress-bar"></div></div>
+      <ol class="live-tests">
+        <li class="live-test" id="live-test-repeat">
+          <div class="live-test-head"><span class="live-badge">1</span><h3>Repetibilidad A/B</h3><span class="live-result">En espera</span></div>
+          <p>El mismo cálculo se ejecuta dos veces y se comparan los 101 puntos, uno a uno.</p>
+          <p class="live-detail">Todavía no ejecutada.</p>
+        </li>
+        <li class="live-test" id="live-test-hash">
+          <div class="live-test-head"><span class="live-badge">2</span><h3>Huella SHA-256</h3><span class="live-result">En espera</span></div>
+          <p>Se calcula la huella de un CSV sintético de ejemplo, como se registraría al importarlo.</p>
+          <p class="live-detail">Todavía no ejecutada.</p>
+        </li>
+        <li class="live-test" id="live-test-compare">
+          <div class="live-test-head"><span class="live-badge">3</span><h3>Comparación A/B con gráfica</h3><span class="live-result">En espera</span></div>
+          <p>Dos condiciones, una sola variable distinta: se dibujan las curvas y se mide la diferencia final.</p>
+          <canvas id="live-chart" width="720" height="260" role="img" aria-label="Gráfica en vivo de las condiciones A y B"></canvas>
+          <p class="live-detail">Todavía no ejecutada.</p>
+        </li>
+        <li class="live-test" id="live-test-report">
+          <div class="live-test-head"><span class="live-badge">4</span><h3>Informe con procedencia</h3><span class="live-result">En espera</span></div>
+          <p>Se genera al momento un informe con pregunta, parámetros, resultados, repetibilidad y huella.</p>
+          <p class="live-detail">Todavía no ejecutada.</p>
+        </li>
+      </ol>
+      <p class="live-summary" id="live-summary" aria-live="polite"></p>
+      <div class="live-actions">
+        <button class="btn btn-ghost" id="btn-live-csv" type="button" disabled>Descargar el CSV de la prueba</button>
+        <button class="btn btn-ghost" id="btn-live-report" type="button" disabled>Descargar el informe generado</button>
+        <a class="btn btn-ghost" href="#piloto">Siguiente paso: el piloto</a>
+        <a class="btn btn-ghost" href="#opiniones">Danos tu opinión</a>
+      </div>
+      <p class="note">Datos sintéticos, calculados en tu navegador. Estas pruebas enseñan el método —repetir, sellar con huella, comparar e informar con procedencia—; no afirman resultados médicos ni sustituyen la validación del programa completo con usuarios reales.</p>
+    </div>
   </div>
 </section>
 

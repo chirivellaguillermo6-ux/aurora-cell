@@ -462,3 +462,153 @@
 
   button.addEventListener("click", loadVideo);
 })();
+
+/* Pruebas en vivo: comprobaciones reales en el navegador con datos sintéticos */
+(function () {
+  var runBtn = document.getElementById("btn-live-tests");
+  if (!runBtn) return;
+  var status = document.getElementById("live-status");
+  var bar = document.getElementById("live-progress-bar");
+  var summary = document.getElementById("live-summary");
+  var csvBtn = document.getElementById("btn-live-csv");
+  var reportBtn = document.getElementById("btn-live-report");
+  var chart = document.getElementById("live-chart");
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var lastCsv = "", lastReport = "";
+
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, reduced ? 30 : ms); }); }
+  function fmt(n, d) { return n.toFixed(d).replace(".", ","); }
+  function voltage(vs, tau, t) { return vs * (1 - Math.exp(-t / tau)); }
+  function series() {
+    var rows = [];
+    for (var i = 0; i <= 100; i++) {
+      var t = i * 0.05;
+      rows.push({ t: t, a: voltage(5, 1, t), b: voltage(5, 2, t) });
+    }
+    return rows;
+  }
+  function toCsv(rows) {
+    var lines = ["tiempo_s,condicion_a_v,condicion_b_v"];
+    rows.forEach(function (r) { lines.push(r.t.toFixed(2) + "," + r.a.toFixed(6) + "," + r.b.toFixed(6)); });
+    return lines.join("\n") + "\n";
+  }
+  function sha256(text) {
+    if (!window.crypto || !crypto.subtle) return Promise.reject(new Error("sin crypto"));
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
+      return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    });
+  }
+  function setState(id, state, label, detail) {
+    var el = document.getElementById(id);
+    el.classList.remove("is-running", "is-pass", "is-fail");
+    if (state) el.classList.add(state);
+    el.querySelector(".live-result").textContent = label;
+    if (detail) el.querySelector(".live-detail").textContent = detail;
+  }
+  function drawChart(rows, upto) {
+    var ctx = chart.getContext("2d"), W = chart.width, H = chart.height, pad = 34;
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(148,197,220,.35)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad, 12); ctx.lineTo(pad, H - pad); ctx.lineTo(W - 12, H - pad); ctx.stroke();
+    ctx.fillStyle = "#a9c2d1"; ctx.font = "15px system-ui, sans-serif";
+    ctx.fillText("5 V", 2, 24); ctx.fillText("0", 12, H - pad + 4); ctx.fillText("5 s", W - 42, H - 8);
+    function curve(key, color) {
+      ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.beginPath();
+      rows.slice(0, upto).forEach(function (r, i) {
+        var x = pad + (r.t / 5) * (W - pad - 18), y = (H - pad) - (r[key] / 5) * (H - pad - 18);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+    curve("a", "#2dd4bf"); curve("b", "#f59e0b");
+    ctx.fillStyle = "#2dd4bf"; ctx.fillText("A (τ=1 s)", pad + 14, 28);
+    ctx.fillStyle = "#f59e0b"; ctx.fillText("B (τ=2 s)", pad + 120, 28);
+  }
+  function download(name, text, type) {
+    var url = URL.createObjectURL(new Blob([text], { type: type }));
+    var a = document.createElement("a"); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+  csvBtn.addEventListener("click", function () { if (lastCsv) download("aurora-cell-prueba-en-vivo.csv", lastCsv, "text/csv"); });
+  reportBtn.addEventListener("click", function () { if (lastReport) download("aurora-cell-informe-prueba-en-vivo.md", lastReport, "text/markdown"); });
+
+  runBtn.addEventListener("click", function () {
+    runBtn.disabled = true; csvBtn.disabled = true; reportBtn.disabled = true;
+    summary.textContent = ""; bar.style.width = "0%";
+    ["live-test-repeat", "live-test-hash", "live-test-compare", "live-test-report"].forEach(function (id) {
+      setState(id, "", "En espera", "Todavía no ejecutada.");
+    });
+    drawChart(series(), 0);
+    var passed = 0, totalStart = performance.now(), rows = series(), csv = toCsv(rows), hash = "";
+
+    status.textContent = "Ejecutando la prueba 1 de 4: repetibilidad A/B…";
+    setState("live-test-repeat", "is-running", "Ejecutando…", "Calculando dos veces y comparando punto por punto…");
+    wait(650).then(function () {
+      var t0 = performance.now(), again = series(), mismatches = 0;
+      rows.forEach(function (r, i) { if (r.a !== again[i].a || r.b !== again[i].b) mismatches++; });
+      var ms = performance.now() - t0, ok = mismatches === 0;
+      if (ok) passed++;
+      setState("live-test-repeat", ok ? "is-pass" : "is-fail", ok ? "✓ Pasa" : "✗ No pasa",
+        "101 puntos repetidos · " + (ok ? "coincidencia 100 %" : mismatches + " diferencias") + " · " + fmt(ms, 1) + " ms");
+      bar.style.width = "25%";
+      status.textContent = "Ejecutando la prueba 2 de 4: huella SHA-256…";
+      setState("live-test-hash", "is-running", "Ejecutando…", "Calculando la huella del CSV sintético…");
+      return wait(650);
+    }).then(function () {
+      var t0 = performance.now();
+      return sha256(csv).then(function (h) {
+        hash = h; passed++;
+        setState("live-test-hash", "is-pass", "✓ Pasa",
+          "SHA-256: " + h.slice(0, 16) + "… · " + fmt(performance.now() - t0, 1) + " ms");
+      }).catch(function () {
+        setState("live-test-hash", "is-fail", "✗ No pasa", "Tu navegador no permitió calcular SHA-256 aquí.");
+      });
+    }).then(function () {
+      bar.style.width = "50%";
+      status.textContent = "Ejecutando la prueba 3 de 4: comparación A/B…";
+      setState("live-test-compare", "is-running", "Ejecutando…", "Dibujando las curvas A y B…");
+      var step = 0;
+      return new Promise(function (resolve) {
+        (function frame() {
+          step += reduced ? 101 : 4;
+          drawChart(rows, Math.min(step, 101));
+          if (step < 101) requestAnimationFrame(frame); else resolve();
+        })();
+      });
+    }).then(function () {
+      var last = rows[rows.length - 1], diff = last.a - last.b, ok = last.a > last.b;
+      if (ok) passed++;
+      setState("live-test-compare", ok ? "is-pass" : "is-fail", ok ? "✓ Pasa" : "✗ No pasa",
+        "A final " + fmt(last.a, 3) + " V · B final " + fmt(last.b, 3) + " V · diferencia " + fmt(diff, 3) + " V");
+      bar.style.width = "75%";
+      status.textContent = "Ejecutando la prueba 4 de 4: informe con procedencia…";
+      setState("live-test-report", "is-running", "Ejecutando…", "Generando el informe al momento…");
+      return wait(650);
+    }).then(function () {
+      var t0 = performance.now(), last = rows[rows.length - 1];
+      lastCsv = csv;
+      lastReport = [
+        "# Informe de prueba en vivo — Aurora Cell", "",
+        "Generado en el navegador el " + new Date().toLocaleString("es-ES") + " con datos sintéticos.", "",
+        "## Pregunta", "¿Qué condición carga antes el condensador, A (τ=1 s) o B (τ=2 s)?", "",
+        "## Parámetros", "- Fuente: 5 V", "- Duración: 5 s", "- Puntos: 101", "",
+        "## Resultados", "- A final: " + fmt(last.a, 6) + " V", "- B final: " + fmt(last.b, 6) + " V",
+        "- Diferencia final: " + fmt(last.a - last.b, 6) + " V", "",
+        "## Procedencia", "- Repetibilidad: cálculo repetido y comparado punto por punto en el navegador.",
+        "- Huella SHA-256 del CSV: " + (hash || "no calculada"),
+        "- Creado por Juan Miguel Guillem Chirivella. Datos sintéticos; sin datos de personas.", ""
+      ].join("\n");
+      var ok = lastReport.indexOf("Procedencia") > -1 && hash.length === 64;
+      if (ok) passed++;
+      setState("live-test-report", ok ? "is-pass" : "is-fail", ok ? "✓ Pasa" : "✗ No pasa",
+        "Informe generado con pregunta, parámetros, resultados y huella · " + fmt(performance.now() - t0, 1) + " ms");
+      bar.style.width = "100%";
+      status.textContent = "Pruebas terminadas.";
+      summary.textContent = passed + " de 4 pruebas en vivo superadas en " + fmt((performance.now() - totalStart) / 1000, 1) + " segundos, delante de ti y sin enviar ningún dato.";
+      csvBtn.disabled = false; reportBtn.disabled = false; runBtn.disabled = false;
+      runBtn.textContent = "▶ Repetir las pruebas en vivo";
+    });
+  });
+  drawChart(series(), 0);
+})();
