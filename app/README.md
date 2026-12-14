@@ -11,6 +11,9 @@ Prototipo local construido a partir de la documentación de Aurora Cell. Impleme
 7. Crear escenarios de investigación para explorar —placenta y células madre, y médula ósea y leucemia— con pregunta, hipótesis, variables a registrar y un CSV sintético ya importado con su huella. Son plantillas de método para preparar el trabajo con investigadores: no contienen datos de pacientes ni afirman resultados médicos.
 8. Ejecutar el laboratorio completo en un paso: crea el escenario, simula el crecimiento celular (modelo logístico, unidades relativas sintéticas) en dos condiciones A/B con ritmos ajustables, guarda la revisión y genera el informe con la comparación —valor final, porcentaje de la capacidad y días hasta la mitad— y la repetibilidad comprobada punto por punto.
 9. Descargar también el crecimiento A/B en CSV (una fila por punto, con escenario y parámetros de cada condición) para graficarlo o compararlo en una hoja de cálculo sin copiar la tabla del informe a mano.
+10. Preguntar a **Ada, tu agente investigador** local: responde en español sencillo sobre 32 temas: la célula por dentro, tipos de células, cromosomas, crecimiento y división, cómo se lee un gen, sensores celulares, circuitos genéticos, tejidos, placenta artificial, leucemia en general, anomalías y cómo mejorar un experimento, método científico, diseño de experimentos, estadística básica, fuentes fiables, ADN y genes, mutaciones, epigenética, CRISPR, biología sintética, ADN sintético y genes diseñados (genomas sintéticos bacterianos, célula mínima, circuitos genéticos, ingeniería de tejidos y organoides, con sus límites), células madre, diferenciación, placenta y desarrollo, médula ósea y formación de la sangre (hematopoyesis, células madre hematopoyéticas, glóbulos rojos y blancos, plaquetas, nicho, leucemia en general, trasplante y donación, sin diagnosticar a nadie), organoides, sensores, reparación de tejidos, bioinformática y bioética. Reconoce sinónimos y, si no sabe un tema, lo dice sin inventar y propone cómo buscarlo. Separa lo que se sabe, lo que se prueba, la hipótesis y lo que hoy no está demostrado; propone la siguiente pregunta pequeña y deja preparados los ritmos A/B de una práctica con datos sintéticos. No promete curas, vida artificial ni humanoides.
+
+11. Trabajar en tu **laboratorio individual y privado** con **Ada y Leo**: lo que hagas ahí no lo ven otros usuarios ni tú ves lo de ellos, y solo se usan datos sintéticos, sin datos personales ni de salud. Ada aporta el conocimiento y **Leo, tu agente de laboratorio**, coopera con ella: convierte la respuesta de Ada en una práctica A/B con una sola variable y su control, te dice qué medir y cómo leer el resultado sin concluir de más, y te hace la crítica honesta («qué falta, qué puede fallar») con fallos concretos de cada tema y cómo mejorarlos. La **sesión conjunta** deja una conclusión de los dos y la siguiente pregunta pequeña, y prepara los ritmos A/B del laboratorio. Leo sabe de método, ADN básico, células, placenta, médula ósea, ADN sintético y tejidos lo necesario para cooperar con Ada sin duplicarla; en ese tema simula un circuito genético encendido/apagado y el crecimiento de un tejido sintético A/B con datos inventados, con crítica honesta y lectura sin concluir de más. Ninguno promete curas, vida artificial ni humanoides.
 
 ## Ejecutar
 
@@ -23,6 +26,18 @@ python app/aurora_cell.py
 Después abre `http://127.0.0.1:8765` en el navegador.
 
 Los datos se guardan localmente en `app/aurora_cell.sqlite3`. Ese archivo no debe subirse al repositorio.
+
+## Ada, agente investigador, por comando
+
+```bash
+python app/agente_investigacion.py "¿Cómo funciona la placenta?"
+python app/agente_investigacion.py "¿Qué son las tijeras moleculares para cortar el ADN?"
+python app/agente_investigacion.py "¿Dónde se hace la sangre?"
+python app/agente_investigacion.py --ruta
+python app/agente_investigacion.py --ruta-adn
+python app/agente_laboratorio.py "¿Dónde se hace la sangre?"
+python app/agente_laboratorio.py "¿Se puede crear un tejido artificial con genes diseñados?"
+```
 
 ## Probar
 

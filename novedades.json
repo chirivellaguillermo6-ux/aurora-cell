@@ -3,6 +3,12 @@
   "novedades": [
     {
       "fecha": "2026-12-14",
+      "titulo": "Ada y Leo saben más: 32 temas de investigación",
+      "descripcion": "Los agentes locales Ada y Leo se han ampliado para cubrir el programa completo de aprendizaje: la célula por dentro, tipos de células, los 46 cromosomas, crecimiento y división, cómo se lee un gen, sensores celulares, circuitos genéticos, tejidos, placenta artificial, leucemia en general y anomalías con cómo mejorar un experimento. Ada responde en español sencillo separando lo que se sabe de lo que hoy no está demostrado, reconoce preguntas dichas con otras palabras y Leo convierte cada tema en práctica A/B con fallos concretos y cómo mejorarlos. Datos sintéticos, sin promesas médicas. Pruebas: 11 de 11 correctas.",
+      "etiqueta": "Agentes"
+    },
+    {
+      "fecha": "2026-12-14",
       "titulo": "Pruebas en vivo: míralo comprobarse delante de ti",
       "descripcion": "Nueva sección «Pruebas en vivo»: con un botón, el visitante ejecuta en su navegador cuatro comprobaciones reales con datos sintéticos —repetibilidad A/B punto por punto, huella SHA-256 de un CSV, comparación A/B con gráfica animada e informe con procedencia generado al momento—, cada una con su resultado y su tiempo, y puede descargar el CSV y el informe. Se dice con honestidad que son el método funcionando en el navegador, no las pruebas del programa completo de escritorio.",
       "etiqueta": "Pruebas en vivo"

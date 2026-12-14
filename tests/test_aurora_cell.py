@@ -4,6 +4,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+import agente_investigacion
+import agente_laboratorio
 import aurora_cell
 
 
@@ -120,6 +122,211 @@ class AuroraCellTest(unittest.TestCase):
             final_b = float(lines[-1].rsplit(",", 1)[1])
             self.assertGreater(final_a, final_b)
             db.close()
+
+    def test_research_agent_answers_honestly(self):
+        placenta = agente_investigacion.responder_agente(
+            "¿Cómo funciona la placenta y qué simulamos primero?"
+        )
+        self.assertEqual(placenta["tema"], "placenta")
+        self.assertIn("Lo que se sabe", placenta["respuesta"])
+        self.assertIn("Lo que hoy no está demostrado", placenta["respuesta"])
+        self.assertIn("No promete curas", placenta["respuesta"])
+        self.assertGreater(
+            placenta["practica"]["rate_a"], placenta["practica"]["rate_b"]
+        )
+        adn = agente_investigacion.responder_agente(
+            "¿Se puede programar el ADN de una célula adaptativa?"
+        )
+        self.assertIn(adn["tema"], ("adn-programado", "celulas-sinteticas"))
+        self.assertIn("siguiente_pregunta", adn)
+        ruta = agente_investigacion.ruta_investigacion()
+        self.assertEqual(len(ruta), 10)
+        self.assertIn("placenta", ruta[3].lower())
+        self.assertIn("Ada, tu agente investigador", aurora_cell.INDEX_HTML)
+        self.assertIn("/api/agente", aurora_cell.INDEX_HTML)
+
+    def test_research_agent_knows_dna_research_and_synonyms(self):
+        casos = {
+            "¿Qué son las tijeras moleculares para cortar el ADN?": "crispr",
+            "¿Cómo se encienden y apagan genes sin cambiar las letras?": "epigenetica",
+            "¿Qué pasa cuando hay errores al copiar el ADN?": "mutaciones",
+            "¿Qué es el ADN y qué hacen los genes?": "adn-genes",
+            "¿Para qué sirve el grupo control en un experimento?": "diseno-experimentos",
+            "¿Cómo sé si un artículo científico es fiable?": "fuentes",
+            "¿Qué significa el promedio y la variabilidad?": "estadistica",
+            "¿Cómo se comparan secuencias en el ordenador?": "bioinformatica",
+            "¿Qué son las células madre de la médula ósea?": "medula-osea",
+        }
+        for pregunta, tema in casos.items():
+            with self.subTest(pregunta=pregunta):
+                respuesta = agente_investigacion.responder_agente(pregunta)
+                self.assertEqual(respuesta["tema"], tema)
+                self.assertIn("Lo que se sabe", respuesta["respuesta"])
+                self.assertIn("Siguiente pregunta pequeña", respuesta["respuesta"])
+                self.assertIn("No promete curas", respuesta["respuesta"])
+
+    def test_research_agent_admits_unknown_and_has_dna_route(self):
+        desconocida = agente_investigacion.responder_agente(
+            "¿Qué tiempo hará mañana en Catarroja?"
+        )
+        self.assertEqual(desconocida["tema"], "no-lo-se-todavia")
+        self.assertIn("no voy a inventar", desconocida["respuesta"])
+        self.assertIn("fuentes fiables", desconocida["respuesta"])
+        ruta = agente_investigacion.ruta_aprendizaje()
+        self.assertEqual(len(ruta), 4)
+        self.assertIn("ADN", ruta[1]["nivel"])
+        self.assertTrue(any("CRISPR" in paso for paso in ruta[1]["pasos"]))
+        self.assertTrue(any("Estadística" in paso for paso in ruta[3]["pasos"]))
+
+    def test_research_agent_knows_bone_marrow(self):
+        casos = [
+            "¿Qué es el tuétano?",
+            "¿Dónde se hace la sangre?",
+            "¿Qué son las células madre de la sangre?",
+            "¿Cómo es un trasplante de médula?",
+            "¿Por qué baja la hemoglobina?",
+            "¿Qué es la hematopoyesis?",
+        ]
+        for pregunta in casos:
+            with self.subTest(pregunta=pregunta):
+                respuesta = agente_investigacion.responder_agente(pregunta)
+                self.assertEqual(respuesta["tema"], "medula-osea")
+                self.assertIn("hematopoyesis", respuesta["respuesta"])
+                self.assertIn("glóbulos rojos", respuesta["respuesta"])
+                self.assertIn("plaquetas", respuesta["respuesta"])
+                self.assertIn("no diagnostica", respuesta["respuesta"])
+                self.assertIn("No promete curas", respuesta["respuesta"])
+        ruta = agente_investigacion.ruta_investigacion()
+        self.assertTrue(any("médula ósea" in paso for paso in ruta))
+        niveles = agente_investigacion.ruta_aprendizaje()
+        self.assertTrue(
+            any("Médula ósea" in paso for paso in niveles[2]["pasos"])
+        )
+
+
+    def test_leo_cooperates_with_ada_in_private_lab(self):
+        for pregunta, tema in [
+            ("¿Cómo funciona la placenta y qué simulamos primero?", "placenta"),
+            ("¿Dónde se hace la sangre?", "medula-osea"),
+            ("¿Qué son las tijeras moleculares para cortar el ADN?", "crispr"),
+        ]:
+            with self.subTest(pregunta=pregunta):
+                sesion = agente_laboratorio.sesion_conjunta(pregunta)
+                self.assertEqual(sesion["tema"], tema)
+                self.assertIn("Ada, tu agente investigador", sesion["respuesta"])
+                self.assertIn("Leo, tu agente de laboratorio", sesion["respuesta"])
+                self.assertIn("Conclusión conjunta de Ada y Leo", sesion["respuesta"])
+                self.assertIn("laboratorio individual y privado", sesion["respuesta"].lower())
+                self.assertIn("no lo ven otros usuarios", sesion["respuesta"])
+                self.assertIn("datos sintéticos", sesion["respuesta"])
+                self.assertIn("No promete curas", sesion["respuesta"])
+                leo = sesion["leo"]
+                self.assertIn("control", leo["diseno"]["control_b"].lower())
+                self.assertTrue(any("Qué falta" in c for c in leo["critica"]))
+                self.assertTrue(any("Qué puede fallar" in c for c in leo["critica"]))
+                self.assertGreater(
+                    sesion["practica"]["rate_a"], sesion["practica"]["rate_b"]
+                )
+                self.assertIn("Siguiente pregunta pequeña", sesion["conclusion"])
+        # Leo conoce todos los temas de Ada al nivel de cooperar.
+        self.assertEqual(
+            set(agente_laboratorio.CONOCIMIENTO_LEO),
+            set(agente_investigacion.TEMAS) | {"no-lo-se-todavia"},
+        )
+        self.assertIn("Leo, tu agente de laboratorio", aurora_cell.INDEX_HTML)
+        self.assertIn("laboratorio individual y privado", aurora_cell.INDEX_HTML.lower())
+        self.assertIn("/api/agente/conjunta", aurora_cell.INDEX_HTML)
+
+
+    def test_ada_and_leo_know_synthetic_dna_designed_genes_and_tissues(self):
+        casos = [
+            "Quiero crear su propio ADN dentro de una célula",
+            "¿Se pueden hacer sus propios genes?",
+            "¿Se puede crear un tejido artificial?",
+            "¿Qué es una célula artificial?",
+            "¿Qué es un genoma sintético y una célula mínima?",
+            "¿Cómo funciona la ingeniería de tejidos?",
+        ]
+        for pregunta in casos:
+            with self.subTest(pregunta=pregunta):
+                respuesta = agente_investigacion.responder_agente(pregunta)
+                self.assertEqual(respuesta["tema"], "adn-sintetico-genes")
+                self.assertIn("genomas sintéticos bacterianos", respuesta["respuesta"])
+                self.assertIn("célula mínima", respuesta["respuesta"])
+                self.assertIn("ingeniería de tejidos", respuesta["respuesta"])
+                self.assertIn("organoides", respuesta["respuesta"])
+                self.assertIn("Lo que hoy no está demostrado", respuesta["respuesta"])
+                self.assertIn("laboratorio autorizado", respuesta["respuesta"])
+                self.assertIn("No promete curas", respuesta["respuesta"])
+        sesion = agente_laboratorio.sesion_conjunta(
+            "Quiero crear tejidos dentro de una célula para crear su propio ADN y hacer sus propios genes"
+        )
+        self.assertEqual(sesion["tema"], "adn-sintetico-genes")
+        leo = sesion["leo"]
+        self.assertIn("circuito genético", leo["texto"].lower())
+        self.assertIn("tejido sintético", leo["texto"].lower())
+        self.assertTrue(any("oxígeno" in c for c in leo["critica"]))
+        self.assertTrue(any("parada de crecimiento" in c for c in leo["critica"]))
+        self.assertIn("solo puedes decir", leo["lectura_resultados"])
+        self.assertIn("No demuestra", leo["lectura_resultados"])
+        circuito_on = agente_laboratorio.simular_circuito_genetico(True)
+        circuito_off = agente_laboratorio.simular_circuito_genetico(False)
+        self.assertGreater(circuito_on[-1]["valor"], circuito_off[-1]["valor"])
+        tejido_a = agente_laboratorio.simular_crecimiento_tejido(0.48, 12)
+        tejido_b = agente_laboratorio.simular_crecimiento_tejido(0.22, 12)
+        self.assertGreater(tejido_a[-1]["valor"], tejido_b[-1]["valor"])
+        self.assertGreater(
+            leo["simulaciones"]["circuito_genetico"]["final_a"],
+            leo["simulaciones"]["circuito_genetico"]["final_b"],
+        )
+        self.assertGreater(
+            leo["simulaciones"]["tejido_sintetico"]["final_a"],
+            leo["simulaciones"]["tejido_sintetico"]["final_b"],
+        )
+        ruta = agente_investigacion.ruta_investigacion()
+        self.assertTrue(any("genomas sintéticos" in paso for paso in ruta))
+        niveles = agente_investigacion.ruta_aprendizaje()
+        self.assertTrue(
+            any("ADN sintético" in paso for paso in niveles[3]["pasos"])
+        )
+
+
+    def test_ada_and_leo_cover_full_program_topics(self):
+        casos = {
+            "¿Cómo es una célula por dentro, de qué está compuesta y por qué?": "interior-celula",
+            "¿Cuántos tipos de células hay y a qué se dedica cada una?": "tipos-celulas",
+            "¿Qué son exactamente los 46 cromosomas?": "cromosomas",
+            "¿Cómo crece una célula y cómo se divide?": "crecimiento-division",
+            "¿Cómo se lee un gen y se fabrica una proteína?": "lectura-gen",
+            "¿Cómo detectan las células una sustancia?": "sensores-celulares",
+            "¿Qué es un circuito genético de dos señales?": "circuitos-geneticos",
+            "¿Qué es un tejido?": "tejidos",
+            "¿Qué se sabe de la placenta artificial?": "placenta-artificial",
+            "¿Qué es la leucemia en general?": "leucemia-general",
+            "¿Qué anomalías puede haber y cómo mejorar un experimento?": "anomalias-mejora",
+            "¿Se pueden programar las células y hasta dónde se puede llegar?": "adn-programado",
+        }
+        self.assertEqual(len(agente_investigacion.TEMAS), 32)
+        for pregunta, tema in casos.items():
+            with self.subTest(pregunta=pregunta):
+                sesion = agente_laboratorio.sesion_conjunta(pregunta)
+                self.assertEqual(sesion["tema"], tema)
+                self.assertIn("Lo que se sabe", sesion["respuesta"])
+                self.assertIn("Lo que hoy no está demostrado", sesion["respuesta"])
+                self.assertIn("No promete curas", sesion["respuesta"])
+                self.assertTrue(sesion["leo"]["diseno"]["fallos_y_mejoras"])
+                self.assertTrue(
+                    any("Cómo mejorarlo" in c for c in sesion["leo"]["critica"])
+                )
+        cromosomas = agente_investigacion.responder_agente(
+            "¿Qué son exactamente los 46 cromosomas?"
+        )
+        self.assertIn("46 cromosomas", cromosomas["respuesta"])
+        self.assertIn("23 pares", cromosomas["respuesta"])
+        leucemia = agente_investigacion.responder_agente(
+            "¿Qué es la leucemia en general?"
+        )
+        self.assertIn("no diagnostica", leucemia["respuesta"])
 
 
 if __name__ == "__main__":
