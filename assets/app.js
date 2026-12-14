@@ -612,3 +612,121 @@
   });
   drawChart(series(), 0);
 })();
+
+/* ---------- Tu camino: ruta según el visitante ---------- */
+(function () {
+  var buttons = document.querySelectorAll(".path-btn");
+  if (!buttons.length) return;
+  var title = document.getElementById("path-title");
+  var intro = document.getElementById("path-intro");
+  var steps = document.getElementById("path-steps");
+  var cta = document.getElementById("path-cta");
+  var copyBtn = document.getElementById("path-copy");
+  var copied = document.getElementById("path-copied");
+  var current = "curioso";
+
+  var paths = {
+    curioso: {
+      title: "Tu ruta si tienes curiosidad",
+      intro: "No necesitas saber de investigación. Aurora Cell también es biblioteca y escuela: aprender en lenguaje sencillo y practicar sin miedo a equivocarte.",
+      steps: [
+        ["Lee una ficha de la biblioteca", "Célula, ADN, médula ósea o placenta, explicados en sencillo y con fuentes.", "#biblioteca", "Ir a la biblioteca"],
+        ["Mira las pruebas en vivo", "Cuatro comprobaciones reales delante de ti, en unos segundos y sin instalar nada.", "#pruebas-en-vivo", "Ver las pruebas"],
+        ["Empieza tu primera investigación", "La tabla de las doce casillas te guía paso a paso, aunque partas de cero.", "#empezar-investigar", "Empezar paso a paso"]
+      ],
+      cta: ["Empezar por la biblioteca", "#biblioteca"],
+      share: "Estoy mirando Aurora Cell, una biblioteca, laboratorio y escuela para aprender a investigar desde cero, en lenguaje sencillo. Puedes probarlo en un minuto: https://aurora-cell.vercel.app/"
+    },
+    estudiante: {
+      title: "Tu ruta si eres estudiante o docente",
+      intro: "Aprender investigando, no solo leyendo: un caso sintético, dos condiciones comparadas y un informe con procedencia que se puede corregir y repetir.",
+      steps: [
+        ["Haz la demostración A/B", "Mueve los controles, compara las curvas y descarga el informe comprobable.", "#demostracion", "Hacer la demostración"],
+        ["Usa la guía de las doce casillas", "Pregunta, hipótesis, variables y revisión, en orden y en lenguaje sencillo.", "#empezar-investigar", "Ver la guía"],
+        ["Valora un piloto en clase", "Un grupo, datos sintéticos y medición de tiempo de revisión y repetibilidad.", "#piloto", "Ver la propuesta de piloto"]
+      ],
+      cta: ["Hacer la demostración A/B", "#demostracion"],
+      share: "Aurora Cell sirve para aprender y enseñar a investigar con método: demostración A/B, informe con procedencia y guía desde cero. Pruébalo en un minuto: https://aurora-cell.vercel.app/"
+    },
+    laboratorio: {
+      title: "Tu ruta si trabajas en un laboratorio",
+      intro: "Lo que más cuesta no es calcular: es reconstruir qué datos, qué parámetros y qué versión produjeron cada resultado. Eso es lo que Aurora Cell deja enlazado y comprobable.",
+      steps: [
+        ["Ejecuta las pruebas en vivo", "Repetibilidad punto por punto, huella SHA-256 e informe generado al momento.", "#pruebas-en-vivo", "Ejecutar las pruebas"],
+        ["Mira las líneas de investigación", "Placenta y médula ósea/leucemia como escenarios sintéticos para explorar con especialistas, sin prometer resultados médicos.", "#investigacion", "Ver las líneas"],
+        ["Propón un piloto pequeño", "Datos sintéticos, comparación con vuestro flujo habitual y métricas claras.", "#piloto", "Ver el piloto"]
+      ],
+      cta: ["Ejecutar las pruebas en vivo", "#pruebas-en-vivo"],
+      share: "Aurora Cell es un laboratorio local para que cada resultado pueda recuperarse, repetirse y comprobarse, con huella SHA-256 y repetibilidad automática. Pruébalo en un minuto: https://aurora-cell.vercel.app/"
+    },
+    universidad: {
+      title: "Tu ruta si vienes de una universidad",
+      intro: "Docencia técnica y grupos de investigación en la misma herramienta: casos sintéticos para el aula, método trazable para el grupo y un piloto medible antes de decidir nada.",
+      steps: [
+        ["Recorre la demostración y las pruebas", "Lo que vería un alumno o un grupo en su primera sesión, sin instalar nada.", "#pruebas-en-vivo", "Ver las pruebas en vivo"],
+        ["Revisa biblioteca y guía", "Fichas con fuentes, glosario y ruta desde cero para quien empieza a investigar.", "#biblioteca", "Ver la biblioteca"],
+        ["Valora el piloto universitario", "Grupo docente o de laboratorio, datos sintéticos y comparación con el flujo habitual.", "#piloto", "Ver la propuesta de piloto"]
+      ],
+      cta: ["Ver la propuesta de piloto", "#piloto"],
+      share: "Aurora Cell para docencia e investigación universitaria: biblioteca, laboratorio y escuela con método trazable y piloto con datos sintéticos. Pruébalo en un minuto: https://aurora-cell.vercel.app/"
+    },
+    empresa: {
+      title: "Tu ruta si eres empresa o equipo de I+D",
+      intro: "Orden y trazabilidad sin montar infraestructura: todo en vuestro ordenador, con procedencia en cada informe y sin nube obligatoria.",
+      steps: [
+        ["Comprueba el método en vivo", "Repetibilidad, huella e informe delante de ti, en unos segundos.", "#pruebas-en-vivo", "Ejecutar las pruebas"],
+        ["Compara frente a carpetas y hojas", "Qué aporta frente a trabajar con archivos sueltos o una hoja de cálculo sola.", "#demostracion", "Ver la comparación"],
+        ["Pide una demostración guiada", "Y valora un piloto acotado midiendo tiempo de revisión y repetibilidad.", "#colaboracion", "Ir a colaboración"]
+      ],
+      cta: ["Ejecutar las pruebas en vivo", "#pruebas-en-vivo"],
+      share: "Aurora Cell ayuda a equipos de I+D a que cada resultado quede recuperable, repetible y comprobable, en su propio ordenador. Pruébalo en un minuto: https://aurora-cell.vercel.app/"
+    }
+  };
+
+  function show(key) {
+    var p = paths[key];
+    if (!p) return;
+    current = key;
+    buttons.forEach(function (b) {
+      var active = b.dataset.path === key;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    title.textContent = p.title;
+    intro.textContent = p.intro;
+    steps.innerHTML = "";
+    p.steps.forEach(function (s) {
+      var li = document.createElement("li");
+      var strong = document.createElement("strong");
+      strong.textContent = s[0];
+      li.appendChild(strong);
+      li.appendChild(document.createTextNode(s[1] + " "));
+      var a = document.createElement("a");
+      a.href = s[2];
+      a.textContent = s[3] + " →";
+      li.appendChild(a);
+      steps.appendChild(li);
+    });
+    cta.textContent = p.cta[0];
+    cta.href = p.cta[1];
+    copied.textContent = "";
+  }
+
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () { show(b.dataset.path); });
+  });
+
+  copyBtn.addEventListener("click", function () {
+    var text = paths[current].share;
+    function done() { copied.textContent = "Mensaje copiado. Pégalo donde quieras compartirlo."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () {
+        copied.textContent = text;
+      });
+    } else {
+      copied.textContent = text;
+    }
+  });
+
+  show("curioso");
+})();

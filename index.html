@@ -31,6 +31,7 @@
   </a>
   <nav class="tabs" aria-label="Secciones de la página">
     <a href="#inicio">Inicio</a>
+    <a href="#tu-camino">Tu camino</a>
     <a href="#video">Vídeo</a>
     <a href="#que-es">Qué es</a>
     <a href="#historia">Historia</a>
@@ -60,6 +61,7 @@
     <p class="lead"><strong>Biblioteca para aprender, laboratorio para practicar e investigar con método, y escuela para empezar desde cero.</strong> Aurora Cell conecta documentos, datos, simulaciones, versiones, revisiones e informes dentro de un mismo proyecto, en tu propio ordenador. Así, otra persona puede reconstruir el contexto y verificar cómo se llegó a cada resultado, sin buscar entre carpetas sueltas.</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="#pruebas-en-vivo">▶ Pruebas en vivo</a>
+      <a class="btn btn-ghost" href="#tu-camino">Elige tu camino</a>
       <a class="btn btn-ghost" href="#demostracion">Demostración A/B</a>
       <a class="btn btn-ghost" href="#piloto">Propuesta de piloto</a>
       <a class="btn btn-ghost" href="#video">Ver el vídeo (2 min 32 s)</a>
@@ -71,6 +73,34 @@
       <li><strong>Datos sintéticos</strong><span>demostración sin datos de personas</span></li>
     </ul>
     <p class="hero-note">Creado por <strong>Juan Miguel Guillem Chirivella</strong>. Buscamos docencia técnica, laboratorios universitarios y equipos pequeños de I+D que quieran verlo, probarlo con datos sintéticos y darnos su opinión sincera.</p>
+  </div>
+</section>
+
+<!-- ============ TU CAMINO ============ -->
+<section id="tu-camino" class="section section-path">
+  <div class="wrap">
+    <p class="eyebrow">Empieza por ti</p>
+    <h2>Elige tu camino en 30 segundos</h2>
+    <p class="section-lead">Aurora Cell no se enseña igual a todo el mundo. Dinos quién eres y te marcamos la ruta más corta para ver lo que te importa: aprender, practicar, investigar o valorar un piloto. Sin registrarte y sin enviar ningún dato.</p>
+
+    <div class="path-buttons" role="tablist" aria-label="Elige tu perfil">
+      <button class="path-btn is-active" type="button" role="tab" aria-selected="true" data-path="curioso"><strong>Tengo curiosidad</strong><span>Quiero entenderlo sin tecnicismos</span></button>
+      <button class="path-btn" type="button" role="tab" aria-selected="false" data-path="estudiante"><strong>Soy estudiante o docente</strong><span>Aprender y enseñar investigando</span></button>
+      <button class="path-btn" type="button" role="tab" aria-selected="false" data-path="laboratorio"><strong>Trabajo en un laboratorio</strong><span>Repetir y comprobar resultados</span></button>
+      <button class="path-btn" type="button" role="tab" aria-selected="false" data-path="universidad"><strong>Universidad</strong><span>Docencia, grupos y piloto</span></button>
+      <button class="path-btn" type="button" role="tab" aria-selected="false" data-path="empresa"><strong>Empresa o I+D</strong><span>Orden, trazabilidad y tiempo</span></button>
+    </div>
+
+    <article class="path-panel" aria-live="polite">
+      <h3 id="path-title">Tu ruta si tienes curiosidad</h3>
+      <p id="path-intro"></p>
+      <ol class="path-steps" id="path-steps"></ol>
+      <div class="hero-actions path-actions">
+        <a class="btn btn-primary" id="path-cta" href="#biblioteca">Empezar por la biblioteca</a>
+        <button class="btn btn-ghost" id="path-copy" type="button">Copiar mensaje para compartir</button>
+      </div>
+      <p class="path-copied" id="path-copied" aria-live="polite"></p>
+    </article>
   </div>
 </section>
 
