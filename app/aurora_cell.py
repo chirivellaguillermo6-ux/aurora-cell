@@ -12,11 +12,15 @@ import hashlib
 import io
 import json
 import math
+import re
 import sqlite3
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
+
+from agente_investigacion import responder_agente, ruta_investigacion
+from agente_laboratorio import sesion_conjunta
 
 ROOT = Path(__file__).resolve().parent
 DB_PATH = ROOT / "aurora_cell.sqlite3"
@@ -501,7 +505,36 @@ def build_report(db, project_id):
         f"- {review['note']} (registrada: {review['created_at']})" for review in reviews
     ] or ["- Sin notas de revisión."]
     lines += ["", "Datos de demostración sintéticos; no es un resultado médico."]
-    return "\n".join(lines) + "\n"
+    body = "\n".join(lines) + "\n"
+    # Sello de integridad: huella del propio informe, para que quien lo
+    # reciba pueda comprobar que el texto no se ha cambiado después de
+    # generarlo. La huella cubre todo el texto anterior a esta sección.
+    digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
+    return body + (
+        "\n## Huella de integridad del informe\n\n"
+        f"- SHA-256 del texto anterior a esta sección: `{digest}`\n"
+        "- Si alguien cambia una sola letra del informe, esta huella deja "
+        "de coincidir: así se detecta que el archivo recibido no es el "
+        "que se generó.\n"
+    )
+
+
+def verify_report_seal(report_text):
+    """Comprueba el sello de integridad de un informe generado.
+
+    Recalcula el SHA-256 del texto anterior a la sección de la huella y
+    lo compara con el guardado. Devuelve False si falta el sello o si el
+    texto fue alterado después de generar el informe.
+    """
+    marker = "\n## Huella de integridad del informe\n"
+    body, separator, seal = report_text.partition(marker)
+    if not separator:
+        return False
+    match = re.search(r"`([0-9a-f]{64})`", seal)
+    if match is None:
+        return False
+    actual = hashlib.sha256(body.encode("utf-8")).hexdigest()
+    return actual == match.group(1)
 
 
 def build_simulations_csv(db, project_id):
@@ -572,6 +605,14 @@ pre{white-space:pre-wrap;background:#f4f6f7;padding:1rem;border-radius:10px;over
 </style></head><body>
 <h1>Aurora Cell</h1>
 <p>Investigación computacional local y trazable. Recorrido de demostración con datos sintéticos.</p>
+<section><h2>Tu laboratorio individual y privado: Ada y Leo</h2>
+<p>Este es tu apartado privado para trabajar solo: lo que hagas aquí no lo ven otros usuarios ni tú ves lo de ellos. Solo datos sintéticos, sin datos personales ni de salud.</p>
+<p><strong>Ada, tu agente investigador</strong>, aporta el conocimiento: células, ADN, placenta, médula ósea, organoides, sensores y reparación de tejidos, en español sencillo, separando lo que se sabe, lo que se prueba, la hipótesis y lo que hoy no está demostrado. <strong>Leo, tu agente de laboratorio</strong>, coopera con Ada: convierte ese conocimiento en práctica A/B con variables y controles, lee los resultados contigo y te hace la crítica honesta de qué falta y qué puede fallar. Ninguno promete curas, vida artificial ni humanoides.</p>
+<label>Tu pregunta <textarea id="agentq" rows="3">¿Cómo funciona la placenta y qué podríamos simular primero?</textarea></label>
+<button onclick="askAgent()">Preguntar a Ada</button>
+<button onclick="askTogether()">Sesión conjunta Ada + Leo</button>
+<button onclick="agentRoute()">Ver ruta de investigación</button>
+<pre id="agentout">Escribe una pregunta y pulsa «Preguntar a Ada» o «Sesión conjunta Ada + Leo».</pre></section>
 <section><h2>1. Proyecto</h2>
 <label>Nombre <input id="name" value="Circuito RC de demostración"></label>
 <label>Pregunta <input id="question" value="¿Cómo cambia la carga del condensador al variar la resistencia?"></label>
@@ -617,6 +658,9 @@ pre{white-space:pre-wrap;background:#f4f6f7;padding:1rem;border-radius:10px;over
 let projectId=null;
 async function post(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
 function show(x){document.getElementById('out').textContent=typeof x==='string'?x:JSON.stringify(x,null,2)}
+async function askAgent(){try{const j=await post('/api/agente',{pregunta:agentq.value});document.getElementById('agentout').textContent=j.respuesta;ratea.value=j.practica.rate_a;rateb.value=j.practica.rate_b;labdays.value=j.practica.duration_days}catch(e){document.getElementById('agentout').textContent=e.message}}
+async function askTogether(){try{const j=await post('/api/agente/conjunta',{pregunta:agentq.value});document.getElementById('agentout').textContent=j.respuesta;ratea.value=j.practica.rate_a;rateb.value=j.practica.rate_b;labdays.value=j.practica.duration_days}catch(e){document.getElementById('agentout').textContent=e.message}}
+async function agentRoute(){try{const r=await fetch('/api/agente/ruta');const j=await r.json();document.getElementById('agentout').textContent=j.ruta.map((p,i)=>(i+1)+'. '+p).join('\n')}catch(e){document.getElementById('agentout').textContent=e.message}}
 async function createProject(){try{const j=await post('/api/projects',{name:name.value,question:question.value,hypothesis:hypothesis.value});projectId=j.id;show('Proyecto creado: '+projectId)}catch(e){show(e.message)}}
 async function createScenario(key){try{const j=await post('/api/scenarios',{scenario:key});projectId=j.id;show(j)}catch(e){show(e.message)}}
 async function runLab(key){try{const j=await post('/api/lab',{scenario:key,rate_a:+ratea.value,rate_b:+rateb.value,duration_days:+labdays.value});projectId=j.id;show(j.report)}catch(e){show(e.message)}}
@@ -650,6 +694,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+            return
+        if parsed.path == "/api/agente/ruta":
+            self.send_json({"ruta": ruta_investigacion()})
             return
         if parsed.path == "/api/report":
             from urllib.parse import parse_qs
@@ -706,7 +753,11 @@ class Handler(BaseHTTPRequestHandler):
         try:
             data = self.read_json()
             with connect() as db:
-                if self.path == "/api/projects":
+                if self.path == "/api/agente":
+                    result = responder_agente(data.get("pregunta", ""))
+                elif self.path == "/api/agente/conjunta":
+                    result = sesion_conjunta(data.get("pregunta", ""))
+                elif self.path == "/api/projects":
                     result = {"id": create_project(db, data["name"], data["question"], data["hypothesis"])}
                 elif self.path == "/api/scenarios":
                     result = create_research_scenario(db, data["scenario"])

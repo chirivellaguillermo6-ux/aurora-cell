@@ -58,6 +58,13 @@ class AuroraCellTest(unittest.TestCase):
             self.assertFalse(
                 aurora_cell.verify_simulation(1000, 0.001, 5, 5, tampered)
             )
+            # Sello de integridad: el informe recién generado verifica, y
+            # cambiar una letra del texto hace que deje de verificar.
+            self.assertIn("## Huella de integridad del informe", report)
+            self.assertTrue(aurora_cell.verify_report_seal(report))
+            altered = report.replace("Mayor resistencia", "Menor resistencia", 1)
+            self.assertFalse(aurora_cell.verify_report_seal(altered))
+            self.assertFalse(aurora_cell.verify_report_seal("sin sello"))
             exported = aurora_cell.build_simulations_csv(db, project_id)
             lines = exported.strip().splitlines()
             self.assertEqual(

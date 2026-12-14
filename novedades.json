@@ -3,6 +3,12 @@
   "novedades": [
     {
       "fecha": "2026-12-14",
+      "titulo": "El informe lleva su propio sello de integridad",
+      "descripcion": "El informe del prototipo ahora se sella a sí mismo: al final lleva la huella SHA-256 de todo su texto. Quien reciba el informe puede comprobar que nadie lo ha cambiado después de generarlo; si se altera una sola letra, la huella deja de coincidir y se detecta. Se suma a la comprobación de repetibilidad que ya hacía el informe. Pruebas: 11 de 11 correctas.",
+      "etiqueta": "Prototipo"
+    },
+    {
+      "fecha": "2026-12-14",
       "titulo": "Ada y Leo saben más: 32 temas de investigación",
       "descripcion": "Los agentes locales Ada y Leo se han ampliado para cubrir el programa completo de aprendizaje: la célula por dentro, tipos de células, los 46 cromosomas, crecimiento y división, cómo se lee un gen, sensores celulares, circuitos genéticos, tejidos, placenta artificial, leucemia en general y anomalías con cómo mejorar un experimento. Ada responde en español sencillo separando lo que se sabe de lo que hoy no está demostrado, reconoce preguntas dichas con otras palabras y Leo convierte cada tema en práctica A/B con fallos concretos y cómo mejorarlos. Datos sintéticos, sin promesas médicas. Pruebas: 11 de 11 correctas.",
       "etiqueta": "Agentes"
