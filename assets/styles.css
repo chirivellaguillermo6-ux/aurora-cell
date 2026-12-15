@@ -304,3 +304,42 @@ p{margin:0 0 1em}
 .gallery-card a{font-weight:700}
 @media (prefers-reduced-motion:reduce){.gallery-card{transition:none}}
 @media (max-width:640px){.gallery-grid{grid-template-columns:1fr}}
+
+/* Portada viva: colores en movimiento para llamar la atención (petición de Miguel, 15-12-2026) */
+.hero{background:radial-gradient(950px 540px at 85% -10%,rgba(45,212,191,.42),transparent 62%),radial-gradient(800px 500px at -5% 110%,rgba(245,158,11,.38),transparent 62%),radial-gradient(700px 460px at 55% 45%,rgba(167,139,250,.26),transparent 65%),linear-gradient(165deg,#0a2a3a,#071018 72%);padding:4.6rem 0 4rem}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;animation:hero-float 14s ease-in-out infinite alternate}
+.hero::before{width:420px;height:420px;right:-120px;top:-160px;background:rgba(45,212,191,.55)}
+.hero::after{width:360px;height:360px;left:-110px;bottom:-170px;background:rgba(245,158,11,.5);animation-delay:-7s}
+@keyframes hero-float{from{transform:translate(0,0) scale(1)}to{transform:translate(-46px,38px) scale(1.14)}}
+#hero-canvas{opacity:.75}
+.hero-badge{display:inline-block;background:linear-gradient(92deg,var(--amber),var(--amber2));color:#1a1205;border-radius:999px;padding:.22rem .85rem;margin-right:.7rem;letter-spacing:.02em;text-transform:none;font-size:.85rem;box-shadow:0 8px 22px rgba(245,158,11,.4)}
+.hero h1{color:#fff}
+.hero h1 em{background:linear-gradient(92deg,var(--teal),#38bdf8,var(--amber2),var(--teal));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hero-shine 7s linear infinite}
+@keyframes hero-shine{to{background-position:220% 0}}
+.lead strong{color:#fff}
+.btn-hero-live{background:linear-gradient(92deg,var(--amber) 0%,var(--amber2) 45%,var(--teal) 135%);color:#1a1205;font-size:1.18rem;padding:1rem 1.9rem;border:3px solid rgba(255,255,255,.35);box-shadow:0 16px 38px rgba(245,158,11,.45);animation:hero-pulse 2.6s ease-in-out infinite}
+.btn-hero-live:hover{background:linear-gradient(92deg,var(--teal),#5eead4 55%,var(--amber2));color:#04211c}
+@keyframes hero-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.btn-gallery{background:linear-gradient(92deg,#a78bfa,#38bdf8);color:#101736;font-size:1.08rem;padding:.95rem 1.6rem;border:3px solid rgba(255,255,255,.3);box-shadow:0 14px 32px rgba(56,189,248,.4)}
+.btn-gallery:hover{background:linear-gradient(92deg,#38bdf8,#a78bfa);color:#101736}
+.hero-showcase{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin:1.6rem 0 .4rem}
+.hero-shot{display:block;text-decoration:none;background:linear-gradient(170deg,#12344a,#0c2436);border:3px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,.42);transition:transform .25s ease,box-shadow .25s ease}
+.hero-shot:hover{transform:translateY(-5px) scale(1.015);box-shadow:0 30px 64px rgba(0,0,0,.5)}
+.hero-shot:nth-child(1){border-color:rgba(45,212,191,.85)}
+.hero-shot:nth-child(2){border-color:rgba(245,158,11,.9)}
+.hero-shot:nth-child(3){border-color:rgba(56,189,248,.85)}
+.hero-shot img{display:block;width:100%;height:auto}
+.hero-shot span{display:block;padding:.85rem 1rem 1rem;color:var(--muted);font-size:.95rem}
+.hero-shot strong{display:block;color:#fff;font-size:1.08rem}
+.hero-stats li{border-width:2px;background:linear-gradient(170deg,rgba(18,52,74,.92),rgba(12,36,54,.92))}
+.hero-stats li:nth-child(1){border-color:rgba(45,212,191,.7)}
+.hero-stats li:nth-child(2){border-color:rgba(245,158,11,.75)}
+.hero-stats li:nth-child(3){border-color:rgba(56,189,248,.7)}
+.hero-stats li:nth-child(4){border-color:rgba(167,139,250,.75)}
+@media (prefers-reduced-motion:reduce){.hero::before,.hero::after,.hero h1 em,.btn-hero-live{animation:none}.hero-shot{transition:none}}
+@media (max-width:760px){
+  .hero{padding:3rem 0 2.6rem}
+  .hero-actions .btn{flex:1 1 100%;text-align:center}
+  .hero-showcase{grid-template-columns:1fr;gap:.9rem}
+  .hero-badge{display:block;width:fit-content;margin:0 0 .7rem}
+}

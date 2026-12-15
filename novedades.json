@@ -1,1 +1,149 @@
-{"actualizado": "2026-12-14", "novedades": [{"fecha": "2026-12-14", "titulo": "Nueva pestaña «Galería»: Aurora Cell en imágenes", "descripcion": "A propuesta de Miguel, la web estrena la pestaña «Galería»: seis imágenes gráficas propias y en color que enseñan las capacidades de Aurora Cell —laboratorio A/B, pruebas en vivo, informe con sello de integridad, biblioteca y escuela, guía para empezar a investigar y todo enlazado frente a carpetas sueltas—, cada una con su explicación debajo en lenguaje sencillo y enlace a la sección donde probarlo. Datos sintéticos, sin promesas médicas. Y cada mejora diaria de Aurora Cell se reflejará el mismo día en esta web y en novedades, en ambas direcciones.", "etiqueta": "Web"}, {"descripcion": "Nueva sección «Elige tu camino en 30 segundos», justo tras la presentación: el visitante dice quién es —curioso, estudiante o docente, laboratorio, universidad o empresa/I+D— y la página le marca su ruta en tres pasos, con colores vivos, enlace directo a lo que le importa y un mensaje listo para copiar y compartir según su perfil. Sin registrarse y sin enviar datos.", "etiqueta": "Web", "fecha": "2026-12-14", "titulo": "Elige tu camino: una ruta para cada visitante"}, {"fecha": "2026-12-14", "titulo": "El informe lleva su propio sello de integridad", "descripcion": "El informe del prototipo ahora se sella a sí mismo: al final lleva la huella SHA-256 de todo su texto. Quien reciba el informe puede comprobar que nadie lo ha cambiado después de generarlo; si se altera una sola letra, la huella deja de coincidir y se detecta. Se suma a la comprobación de repetibilidad que ya hacía el informe. Pruebas: 11 de 11 correctas.", "etiqueta": "Prototipo"}, {"fecha": "2026-12-14", "titulo": "Ada y Leo saben más: 32 temas de investigación", "descripcion": "Los agentes locales Ada y Leo se han ampliado para cubrir el programa completo de aprendizaje: la célula por dentro, tipos de células, los 46 cromosomas, crecimiento y división, cómo se lee un gen, sensores celulares, circuitos genéticos, tejidos, placenta artificial, leucemia en general y anomalías con cómo mejorar un experimento. Ada responde en español sencillo separando lo que se sabe de lo que hoy no está demostrado, reconoce preguntas dichas con otras palabras y Leo convierte cada tema en práctica A/B con fallos concretos y cómo mejorarlos. Datos sintéticos, sin promesas médicas. Pruebas: 11 de 11 correctas.", "etiqueta": "Agentes"}, {"fecha": "2026-12-14", "titulo": "Pruebas en vivo: míralo comprobarse delante de ti", "descripcion": "Nueva sección «Pruebas en vivo»: con un botón, el visitante ejecuta en su navegador cuatro comprobaciones reales con datos sintéticos —repetibilidad A/B punto por punto, huella SHA-256 de un CSV, comparación A/B con gráfica animada e informe con procedencia generado al momento—, cada una con su resultado y su tiempo, y puede descargar el CSV y el informe. Se dice con honestidad que son el método funcionando en el navegador, no las pruebas del programa completo de escritorio.", "etiqueta": "Pruebas en vivo"}, {"fecha": "2026-12-13", "titulo": "Descarga del crecimiento A/B en CSV", "descripcion": "El laboratorio de crecimiento celular ya se puede llevar puesto: además del informe con comparación y repetibilidad, las dos condiciones A/B se descargan en un CSV con escenario y parámetros, una fila por punto, para graficarlas o compararlas en una hoja de cálculo sin copiar la tabla a mano. Datos sintéticos, sin pacientes. Pruebas: 4 de 4 correctas.", "etiqueta": "Laboratorio"}, {"descripcion": "El vídeo explicativo de Aurora Cell ya se puede ver incrustado en la propia página, justo después de la presentación inicial, con reproductor y portada. Dura 2 minutos 32 segundos y enseña el proceso completo con datos sintéticos: importar, simular, comparar e informar. También se mantiene el enlace para verlo en Facebook.", "etiqueta": "Vídeo", "fecha": "2026-12-12", "titulo": "Vídeo explicativo incrustado en la página"}, {"descripcion": "La web incorpora la sección «Por qué nació Aurora Cell», con la historia personal de Juan Miguel Guillem Chirivella y la motivación del proyecto, separada de lo que el programa demuestra hoy y sin promesas de curas. También se han formalizado los créditos: Aurora Cell figura como proyecto creado por Juan Miguel Guillem Chirivella.", "etiqueta": "Historia", "fecha": "2026-12-12", "titulo": "Por qué nació Aurora Cell: la historia de Miguel"}, {"descripcion": "Nueva sección «Danos tu opinión» en la web: quien mire o pruebe Aurora Cell puede decir qué falta, qué sobra, qué no se entiende y qué le gustaría aprender, con plantillas sencillas en GitHub. Las opiniones se leen, se guardan y se usan para elegir las mejoras diarias. Aviso claro: en las opiniones públicas no deben escribirse datos personales ni de salud.", "etiqueta": "Opiniones", "fecha": "2026-12-12", "titulo": "Danos tu opinión: las críticas también mejoran Aurora Cell"}, {"descripcion": "La Biblioteca ya está viva en la web: seis fichas en lenguaje sencillo (célula, ADN, crecimiento sin control, médula ósea, leucemia y placenta) con fuentes fiables, fecha de revisión y práctica guiada con datos sintéticos, más glosario de investigación, ruta de estudio por niveles y plantillas descargables (tabla de investigación, registro de fuentes y comparación A/B). La página queda lista para compartir de boca en boca, con imagen y botones de compartir, sin cookies ni contador de visitas todavía.", "etiqueta": "Biblioteca", "fecha": "2026-12-12", "titulo": "Biblioteca viva: fichas, glosario, ruta de estudio y plantillas"}, {"descripcion": "Aurora Cell anuncia su ruta de aprendizaje «Biblioteca + laboratorio»: explicaciones claras por niveles (curioso, estudiante, investigador en formación) sobre células, cáncer, placenta y médula ósea, unidas a prácticas guiadas con datos sintéticos. Cada ficha llevará fuentes fiables y fecha de revisión, sin consejos médicos personales ni promesas de curas. La presentación suma además una diapositiva nueva, «Empezar a investigar», y pasa a 14.", "etiqueta": "Biblioteca", "fecha": "2026-12-12", "titulo": "Biblioteca Aurora Cell: aprender y practicar"}, {"descripcion": "Nueva sección «Empezar a investigar» en la web y guía completa en el repositorio: una tabla de doce casillas en lenguaje sencillo para personas novatas con curiosidad —pregunta, hipótesis, datos con procedencia, prueba, comparación, conclusión sin exagerar e informe—, con ejemplo guiado con datos sintéticos y plantilla lista para copiar. Enseña el método haciendo, sin promesas médicas ni resultados inventados.", "etiqueta": "Guía", "fecha": "2026-12-12", "titulo": "Empezar a investigar: guía paso a paso para principiantes"}, {"descripcion": "El prototipo ya ejecuta el laboratorio completo en un paso para placenta y para médula ósea/leucemia: crea el escenario, importa el CSV sintético con huella, simula el crecimiento celular en condiciones A/B con ritmos ajustables, guarda la revisión y genera el informe con comparación y repetibilidad comprobada. Herramienta efectiva al ejecutarla, con datos sintéticos y sin prometer resultados médicos. Pruebas: 4 de 4 correctas.", "etiqueta": "Laboratorio", "fecha": "2026-12-12", "titulo": "Laboratorio ejecutable de crecimiento celular A/B"}, {"descripcion": "Nueva sección de investigación y dos plantillas sintéticas en el prototipo: placenta y células madre, y médula ósea y leucemia, con pregunta, hipótesis, variables a registrar y CSV sintético con huella. Es una invitación a explorar estas líneas con investigadores con un método comprobable, sin prometer resultados médicos.", "etiqueta": "Investigación", "fecha": "2026-12-12", "titulo": "Placenta, médula ósea y leucemia: líneas para explorar"}, {"descripcion": "La demostración de la página ahora enseña la capacidad en vivo: al mover los controles, repite las dos simulaciones, compara 102 puntos, muestra el tiempo de cálculo y la huella SHA-256, y permite descargar un informe comprobable con parámetros y comparación A/B. Así un cliente nuevo no tiene que creer una promesa: lo prueba en menos de un minuto.", "etiqueta": "Demostración", "fecha": "2026-12-12", "titulo": "Prueba de capacidad en la propia página"}, {"descripcion": "Al generar el informe, cada simulación se repite automáticamente desde sus parámetros guardados y el informe dice si la repetición coincide punto por punto con el resultado guardado. Así no solo se afirma que un resultado puede repetirse: se comprueba en cada informe, y un dato alterado se detecta. Pruebas: 2 de 2 correctas.", "etiqueta": "Prototipo", "fecha": "2026-12-12", "titulo": "Comprobación automática de repetibilidad"}, {"descripcion": "Aurora Cell ya tiene página web propia, gratuita y en español, con demostración interactiva, documentación, propuesta de piloto y esta línea de novedades que se actualizará con cada mejora diaria.", "etiqueta": "Difusión", "fecha": "2026-12-11", "titulo": "Página web pública de Aurora Cell"}, {"descripcion": "Las dos simulaciones del prototipo se pueden descargar en un archivo CSV, una fila por punto y con los parámetros de cada condición, para abrirlas en una hoja de cálculo, compararlas y guardar los resultados sin copiar datos a mano. Pruebas: 2 de 2 correctas.", "etiqueta": "Prototipo", "fecha": "2026-12-11", "titulo": "Descarga de las simulaciones en CSV"}, {"descripcion": "El informe incluye una tabla clara de comparación de las dos simulaciones: constante de tiempo, tensión final, porcentaje de la fuente alcanzado, qué condición carga más rápido y la diferencia final entre ambas.", "etiqueta": "Prototipo", "fecha": "2026-12-10", "titulo": "Tabla de comparación A/B en el informe"}, {"descripcion": "Vídeo de 2 minutos 32 segundos con interacción simulada del proceso completo y presentación de 13 diapositivas, guardados como material de referencia para presentar Aurora Cell a investigadores, laboratorios e inversores.", "etiqueta": "Difusión", "fecha": "2026-12-10", "titulo": "Vídeo explicativo y presentación"}, {"descripcion": "El informe muestra las fechas de creación del proyecto, de importación del CSV, de ejecución de las simulaciones y de registro de las revisiones, para reforzar la trazabilidad de cada resultado.", "etiqueta": "Prototipo", "fecha": "2026-12-09", "titulo": "Fechas de procedencia en el informe"}, {"descripcion": "Presentación de Aurora Cell a entidades de innovación y docencia técnica de Valencia, pidiendo opinión y orientación para un piloto acotado con datos sintéticos.", "etiqueta": "Piloto", "fecha": "2026-12-09", "titulo": "Primeros contactos para evaluación"}, {"descripcion": "Publicación del repositorio con la presentación, la documentación y un prototipo local construido desde los documentos: crear un proyecto con pregunta e hipótesis, importar un CSV sintético registrando su huella SHA-256, comparar dos simulaciones RC, guardar una revisión y generar un informe con procedencia.", "etiqueta": "Prototipo", "fecha": "2026-12-08", "titulo": "Prototipo local ejecutable y repositorio público"}]}
+{
+ "actualizado": "2026-12-15",
+ "novedades": [
+  {
+   "fecha": "2026-12-15",
+   "titulo": "Portada viva: colores, movimiento y Galería nada más entrar",
+   "descripcion": "A propuesta de Miguel, la portada se vuelve más vistosa para llamar la atención en los primeros segundos: fondo de colores suaves en movimiento, titular con brillo turquesa, ámbar y azul, botón grande «Pruébalo en vivo ahora», botón directo a la Galería y una tira de tres imágenes en color —laboratorio A/B, pruebas en vivo y biblioteca y escuela— que llevan a cada sección con un toque. Se ve bien en el móvil, respeta a quien prefiere menos movimiento y no promete nada que no se pueda probar en la propia página, con datos sintéticos.",
+   "etiqueta": "Web"
+  },
+  {
+   "fecha": "2026-12-14",
+   "titulo": "Nueva pestaña «Galería»: Aurora Cell en imágenes",
+   "descripcion": "A propuesta de Miguel, la web estrena la pestaña «Galería»: seis imágenes gráficas propias y en color que enseñan las capacidades de Aurora Cell —laboratorio A/B, pruebas en vivo, informe con sello de integridad, biblioteca y escuela, guía para empezar a investigar y todo enlazado frente a carpetas sueltas—, cada una con su explicación debajo en lenguaje sencillo y enlace a la sección donde probarlo. Datos sintéticos, sin promesas médicas. Y cada mejora diaria de Aurora Cell se reflejará el mismo día en esta web y en novedades, en ambas direcciones.",
+   "etiqueta": "Web"
+  },
+  {
+   "descripcion": "Nueva sección «Elige tu camino en 30 segundos», justo tras la presentación: el visitante dice quién es —curioso, estudiante o docente, laboratorio, universidad o empresa/I+D— y la página le marca su ruta en tres pasos, con colores vivos, enlace directo a lo que le importa y un mensaje listo para copiar y compartir según su perfil. Sin registrarse y sin enviar datos.",
+   "etiqueta": "Web",
+   "fecha": "2026-12-14",
+   "titulo": "Elige tu camino: una ruta para cada visitante"
+  },
+  {
+   "fecha": "2026-12-14",
+   "titulo": "El informe lleva su propio sello de integridad",
+   "descripcion": "El informe del prototipo ahora se sella a sí mismo: al final lleva la huella SHA-256 de todo su texto. Quien reciba el informe puede comprobar que nadie lo ha cambiado después de generarlo; si se altera una sola letra, la huella deja de coincidir y se detecta. Se suma a la comprobación de repetibilidad que ya hacía el informe. Pruebas: 11 de 11 correctas.",
+   "etiqueta": "Prototipo"
+  },
+  {
+   "fecha": "2026-12-14",
+   "titulo": "Ada y Leo saben más: 32 temas de investigación",
+   "descripcion": "Los agentes locales Ada y Leo se han ampliado para cubrir el programa completo de aprendizaje: la célula por dentro, tipos de células, los 46 cromosomas, crecimiento y división, cómo se lee un gen, sensores celulares, circuitos genéticos, tejidos, placenta artificial, leucemia en general y anomalías con cómo mejorar un experimento. Ada responde en español sencillo separando lo que se sabe de lo que hoy no está demostrado, reconoce preguntas dichas con otras palabras y Leo convierte cada tema en práctica A/B con fallos concretos y cómo mejorarlos. Datos sintéticos, sin promesas médicas. Pruebas: 11 de 11 correctas.",
+   "etiqueta": "Agentes"
+  },
+  {
+   "fecha": "2026-12-14",
+   "titulo": "Pruebas en vivo: míralo comprobarse delante de ti",
+   "descripcion": "Nueva sección «Pruebas en vivo»: con un botón, el visitante ejecuta en su navegador cuatro comprobaciones reales con datos sintéticos —repetibilidad A/B punto por punto, huella SHA-256 de un CSV, comparación A/B con gráfica animada e informe con procedencia generado al momento—, cada una con su resultado y su tiempo, y puede descargar el CSV y el informe. Se dice con honestidad que son el método funcionando en el navegador, no las pruebas del programa completo de escritorio.",
+   "etiqueta": "Pruebas en vivo"
+  },
+  {
+   "fecha": "2026-12-13",
+   "titulo": "Descarga del crecimiento A/B en CSV",
+   "descripcion": "El laboratorio de crecimiento celular ya se puede llevar puesto: además del informe con comparación y repetibilidad, las dos condiciones A/B se descargan en un CSV con escenario y parámetros, una fila por punto, para graficarlas o compararlas en una hoja de cálculo sin copiar la tabla a mano. Datos sintéticos, sin pacientes. Pruebas: 4 de 4 correctas.",
+   "etiqueta": "Laboratorio"
+  },
+  {
+   "descripcion": "El vídeo explicativo de Aurora Cell ya se puede ver incrustado en la propia página, justo después de la presentación inicial, con reproductor y portada. Dura 2 minutos 32 segundos y enseña el proceso completo con datos sintéticos: importar, simular, comparar e informar. También se mantiene el enlace para verlo en Facebook.",
+   "etiqueta": "Vídeo",
+   "fecha": "2026-12-12",
+   "titulo": "Vídeo explicativo incrustado en la página"
+  },
+  {
+   "descripcion": "La web incorpora la sección «Por qué nació Aurora Cell», con la historia personal de Juan Miguel Guillem Chirivella y la motivación del proyecto, separada de lo que el programa demuestra hoy y sin promesas de curas. También se han formalizado los créditos: Aurora Cell figura como proyecto creado por Juan Miguel Guillem Chirivella.",
+   "etiqueta": "Historia",
+   "fecha": "2026-12-12",
+   "titulo": "Por qué nació Aurora Cell: la historia de Miguel"
+  },
+  {
+   "descripcion": "Nueva sección «Danos tu opinión» en la web: quien mire o pruebe Aurora Cell puede decir qué falta, qué sobra, qué no se entiende y qué le gustaría aprender, con plantillas sencillas en GitHub. Las opiniones se leen, se guardan y se usan para elegir las mejoras diarias. Aviso claro: en las opiniones públicas no deben escribirse datos personales ni de salud.",
+   "etiqueta": "Opiniones",
+   "fecha": "2026-12-12",
+   "titulo": "Danos tu opinión: las críticas también mejoran Aurora Cell"
+  },
+  {
+   "descripcion": "La Biblioteca ya está viva en la web: seis fichas en lenguaje sencillo (célula, ADN, crecimiento sin control, médula ósea, leucemia y placenta) con fuentes fiables, fecha de revisión y práctica guiada con datos sintéticos, más glosario de investigación, ruta de estudio por niveles y plantillas descargables (tabla de investigación, registro de fuentes y comparación A/B). La página queda lista para compartir de boca en boca, con imagen y botones de compartir, sin cookies ni contador de visitas todavía.",
+   "etiqueta": "Biblioteca",
+   "fecha": "2026-12-12",
+   "titulo": "Biblioteca viva: fichas, glosario, ruta de estudio y plantillas"
+  },
+  {
+   "descripcion": "Aurora Cell anuncia su ruta de aprendizaje «Biblioteca + laboratorio»: explicaciones claras por niveles (curioso, estudiante, investigador en formación) sobre células, cáncer, placenta y médula ósea, unidas a prácticas guiadas con datos sintéticos. Cada ficha llevará fuentes fiables y fecha de revisión, sin consejos médicos personales ni promesas de curas. La presentación suma además una diapositiva nueva, «Empezar a investigar», y pasa a 14.",
+   "etiqueta": "Biblioteca",
+   "fecha": "2026-12-12",
+   "titulo": "Biblioteca Aurora Cell: aprender y practicar"
+  },
+  {
+   "descripcion": "Nueva sección «Empezar a investigar» en la web y guía completa en el repositorio: una tabla de doce casillas en lenguaje sencillo para personas novatas con curiosidad —pregunta, hipótesis, datos con procedencia, prueba, comparación, conclusión sin exagerar e informe—, con ejemplo guiado con datos sintéticos y plantilla lista para copiar. Enseña el método haciendo, sin promesas médicas ni resultados inventados.",
+   "etiqueta": "Guía",
+   "fecha": "2026-12-12",
+   "titulo": "Empezar a investigar: guía paso a paso para principiantes"
+  },
+  {
+   "descripcion": "El prototipo ya ejecuta el laboratorio completo en un paso para placenta y para médula ósea/leucemia: crea el escenario, importa el CSV sintético con huella, simula el crecimiento celular en condiciones A/B con ritmos ajustables, guarda la revisión y genera el informe con comparación y repetibilidad comprobada. Herramienta efectiva al ejecutarla, con datos sintéticos y sin prometer resultados médicos. Pruebas: 4 de 4 correctas.",
+   "etiqueta": "Laboratorio",
+   "fecha": "2026-12-12",
+   "titulo": "Laboratorio ejecutable de crecimiento celular A/B"
+  },
+  {
+   "descripcion": "Nueva sección de investigación y dos plantillas sintéticas en el prototipo: placenta y células madre, y médula ósea y leucemia, con pregunta, hipótesis, variables a registrar y CSV sintético con huella. Es una invitación a explorar estas líneas con investigadores con un método comprobable, sin prometer resultados médicos.",
+   "etiqueta": "Investigación",
+   "fecha": "2026-12-12",
+   "titulo": "Placenta, médula ósea y leucemia: líneas para explorar"
+  },
+  {
+   "descripcion": "La demostración de la página ahora enseña la capacidad en vivo: al mover los controles, repite las dos simulaciones, compara 102 puntos, muestra el tiempo de cálculo y la huella SHA-256, y permite descargar un informe comprobable con parámetros y comparación A/B. Así un cliente nuevo no tiene que creer una promesa: lo prueba en menos de un minuto.",
+   "etiqueta": "Demostración",
+   "fecha": "2026-12-12",
+   "titulo": "Prueba de capacidad en la propia página"
+  },
+  {
+   "descripcion": "Al generar el informe, cada simulación se repite automáticamente desde sus parámetros guardados y el informe dice si la repetición coincide punto por punto con el resultado guardado. Así no solo se afirma que un resultado puede repetirse: se comprueba en cada informe, y un dato alterado se detecta. Pruebas: 2 de 2 correctas.",
+   "etiqueta": "Prototipo",
+   "fecha": "2026-12-12",
+   "titulo": "Comprobación automática de repetibilidad"
+  },
+  {
+   "descripcion": "Aurora Cell ya tiene página web propia, gratuita y en español, con demostración interactiva, documentación, propuesta de piloto y esta línea de novedades que se actualizará con cada mejora diaria.",
+   "etiqueta": "Difusión",
+   "fecha": "2026-12-11",
+   "titulo": "Página web pública de Aurora Cell"
+  },
+  {
+   "descripcion": "Las dos simulaciones del prototipo se pueden descargar en un archivo CSV, una fila por punto y con los parámetros de cada condición, para abrirlas en una hoja de cálculo, compararlas y guardar los resultados sin copiar datos a mano. Pruebas: 2 de 2 correctas.",
+   "etiqueta": "Prototipo",
+   "fecha": "2026-12-11",
+   "titulo": "Descarga de las simulaciones en CSV"
+  },
+  {
+   "descripcion": "El informe incluye una tabla clara de comparación de las dos simulaciones: constante de tiempo, tensión final, porcentaje de la fuente alcanzado, qué condición carga más rápido y la diferencia final entre ambas.",
+   "etiqueta": "Prototipo",
+   "fecha": "2026-12-10",
+   "titulo": "Tabla de comparación A/B en el informe"
+  },
+  {
+   "descripcion": "Vídeo de 2 minutos 32 segundos con interacción simulada del proceso completo y presentación de 13 diapositivas, guardados como material de referencia para presentar Aurora Cell a investigadores, laboratorios e inversores.",
+   "etiqueta": "Difusión",
+   "fecha": "2026-12-10",
+   "titulo": "Vídeo explicativo y presentación"
+  },
+  {
+   "descripcion": "El informe muestra las fechas de creación del proyecto, de importación del CSV, de ejecución de las simulaciones y de registro de las revisiones, para reforzar la trazabilidad de cada resultado.",
+   "etiqueta": "Prototipo",
+   "fecha": "2026-12-09",
+   "titulo": "Fechas de procedencia en el informe"
+  },
+  {
+   "descripcion": "Presentación de Aurora Cell a entidades de innovación y docencia técnica de Valencia, pidiendo opinión y orientación para un piloto acotado con datos sintéticos.",
+   "etiqueta": "Piloto",
+   "fecha": "2026-12-09",
+   "titulo": "Primeros contactos para evaluación"
+  },
+  {
+   "descripcion": "Publicación del repositorio con la presentación, la documentación y un prototipo local construido desde los documentos: crear un proyecto con pregunta e hipótesis, importar un CSV sintético registrando su huella SHA-256, comparar dos simulaciones RC, guardar una revisión y generar un informe con procedencia.",
+   "etiqueta": "Prototipo",
+   "fecha": "2026-12-08",
+   "titulo": "Prototipo local ejecutable y repositorio público"
+  }
+ ]
+}
