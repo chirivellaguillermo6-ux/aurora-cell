@@ -65,6 +65,22 @@ class AuroraCellTest(unittest.TestCase):
             altered = report.replace("Mayor resistencia", "Menor resistencia", 1)
             self.assertFalse(aurora_cell.verify_report_seal(altered))
             self.assertFalse(aurora_cell.verify_report_seal("sin sello"))
+            # Guardado en Windows (CRLF) no es una alteración: sigue válido.
+            self.assertTrue(
+                aurora_cell.verify_report_seal(report.replace("\n", "\r\n"))
+            )
+            # El comprobador para quien recibe el informe explica el sí y el no.
+            ok = aurora_cell.check_report_seal(report)
+            self.assertTrue(ok["valido"])
+            self.assertIn("Sello correcto", ok["mensaje"])
+            bad = aurora_cell.check_report_seal(altered)
+            self.assertFalse(bad["valido"])
+            self.assertIn("Sello incorrecto", bad["mensaje"])
+            self.assertFalse(aurora_cell.check_report_seal("")["valido"])
+            self.assertIn(
+                "no lleva el sello",
+                aurora_cell.check_report_seal("texto suelto")["mensaje"],
+            )
             exported = aurora_cell.build_simulations_csv(db, project_id)
             lines = exported.strip().splitlines()
             self.assertEqual(

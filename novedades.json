@@ -3,6 +3,12 @@
  "novedades": [
   {
    "fecha": "2026-12-15",
+   "titulo": "Comprueba el sello de un informe en un paso",
+   "descripcion": "El sello de integridad ya no es solo para quien genera el informe: el prototipo estrena un comprobador en pantalla. Quien reciba un informe pega su texto completo, pulsa un botón y obtiene un sí o un no claro —«Sello correcto» o «Sello incorrecto»— sin saber programar. Además, un informe guardado en Windows, con otros saltos de línea, ya no se marca como alterado por error. Pruebas: 11 de 11 correctas.",
+   "etiqueta": "Prototipo"
+  },
+  {
+   "fecha": "2026-12-15",
    "titulo": "Portada viva: colores, movimiento y Galería nada más entrar",
    "descripcion": "A propuesta de Miguel, la portada se vuelve más vistosa para llamar la atención en los primeros segundos: fondo de colores suaves en movimiento, titular con brillo turquesa, ámbar y azul, botón grande «Pruébalo en vivo ahora», botón directo a la Galería y una tira de tres imágenes en color —laboratorio A/B, pruebas en vivo y biblioteca y escuela— que llevan a cada sección con un toque. Se ve bien en el móvil, respeta a quien prefiere menos movimiento y no promete nada que no se pueda probar en la propia página, con datos sintéticos.",
    "etiqueta": "Web"

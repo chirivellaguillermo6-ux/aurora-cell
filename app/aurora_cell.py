@@ -526,6 +526,9 @@ def verify_report_seal(report_text):
     lo compara con el guardado. Devuelve False si falta el sello o si el
     texto fue alterado después de generar el informe.
     """
+    # Un informe guardado en Windows puede llegar con saltos CRLF: eso no
+    # es una alteración del contenido, así que se normaliza antes de sellar.
+    report_text = report_text.replace("\r\n", "\n")
     marker = "\n## Huella de integridad del informe\n"
     body, separator, seal = report_text.partition(marker)
     if not separator:
@@ -535,6 +538,29 @@ def verify_report_seal(report_text):
         return False
     actual = hashlib.sha256(body.encode("utf-8")).hexdigest()
     return actual == match.group(1)
+
+
+def check_report_seal(report_text):
+    """Comprueba el sello y lo explica en español sencillo.
+
+    Pensado para quien recibe un informe: pega el texto y obtiene un sí o
+    un no claro, sin necesidad de saber programar ni de conocer SHA-256.
+    """
+    if not isinstance(report_text, str) or not report_text.strip():
+        return {"valido": False,
+                "mensaje": "Pega primero el texto completo del informe."}
+    if "## Huella de integridad del informe" not in report_text:
+        return {"valido": False,
+                "mensaje": "Este texto no lleva el sello de integridad de "
+                           "Aurora Cell, así que no se puede comprobar."}
+    if verify_report_seal(report_text):
+        return {"valido": True,
+                "mensaje": "Sello correcto: el informe es exactamente el "
+                           "que se generó; nadie ha cambiado ni una letra."}
+    return {"valido": False,
+            "mensaje": "Sello incorrecto: el texto no coincide con su "
+                       "huella. Algo se cambió después de generarlo, o "
+                       "falta parte del informe."}
 
 
 def build_simulations_csv(db, project_id):
@@ -654,6 +680,11 @@ pre{white-space:pre-wrap;background:#f4f6f7;padding:1rem;border-radius:10px;over
 <button onclick="report()">Guardar revisión y generar informe</button>
 <button onclick="downloadCsv()">Descargar simulaciones en CSV</button>
 <pre id="out">Crea primero el proyecto.</pre></section>
+<section><h2>5. Comprobar el sello de un informe recibido</h2>
+<p>Si alguien te pasa un informe de Aurora Cell, pega aquí su texto completo y pulsa el botón: en un segundo sabrás si es exactamente el que se generó o si alguien cambió algo por el camino. No hace falta saber programar.</p>
+<label>Texto completo del informe <textarea id="sealtext" rows="6" placeholder="Pega aquí el informe completo, incluida la huella del final"></textarea></label>
+<button onclick="verifyReport()">Comprobar el sello</button>
+<pre id="sealout">Todavía no se ha comprobado ningún informe.</pre></section>
 <script>
 let projectId=null;
 async function post(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
@@ -667,6 +698,7 @@ async function runLab(key){try{const j=await post('/api/lab',{scenario:key,rate_
 async function importCsv(){try{show(await post('/api/datasets',{project_id:projectId,filename:'datos-sinteticos.csv',csv:csv.value}))}catch(e){show(e.message)}}
 async function simulate(){try{const base={project_id:projectId,capacitance:+cap.value,voltage:+volt.value,duration:+dur.value};const a=await post('/api/simulations',{...base,label:'A',resistance:+ra.value});const b=await post('/api/simulations',{...base,label:'B',resistance:+rb.value});show({A:a.summary,B:b.summary})}catch(e){show(e.message)}}
 async function report(){try{await post('/api/reviews',{project_id:projectId,note:review.value});const r=await fetch('/api/report?project_id='+projectId);show(await r.text())}catch(e){show(e.message)}}
+async function verifyReport(){try{const j=await post('/api/verify-report',{report:sealtext.value});document.getElementById('sealout').textContent=(j.valido?'✓ ':'✗ ')+j.mensaje}catch(e){document.getElementById('sealout').textContent=e.message}}
 function downloadCsv(){if(!projectId){show('Crea primero el proyecto.');return}window.location='/api/simulations.csv?project_id='+projectId}
 function downloadGrowthCsv(){if(!projectId){show('Ejecuta primero un laboratorio.');return}window.location='/api/growth.csv?project_id='+projectId}
 </script></body></html>"""
@@ -753,7 +785,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             data = self.read_json()
             with connect() as db:
-                if self.path == "/api/agente":
+                if self.path == "/api/verify-report":
+                    result = check_report_seal(data.get("report", ""))
+                elif self.path == "/api/agente":
                     result = responder_agente(data.get("pregunta", ""))
                 elif self.path == "/api/agente/conjunta":
                     result = sesion_conjunta(data.get("pregunta", ""))
