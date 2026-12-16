@@ -343,3 +343,15 @@ p{margin:0 0 1em}
   .hero-showcase{grid-template-columns:1fr;gap:.9rem}
   .hero-badge{display:block;width:fit-content;margin:0 0 .7rem}
 }
+
+/* En menos de un minuto: tres pasos en color (mejora 16-12-2026) */
+.hero-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:.4rem 0 1.4rem;padding:0}
+.hero-steps li{display:flex;gap:.8rem;align-items:flex-start;background:linear-gradient(170deg,rgba(18,52,74,.92),rgba(12,36,54,.92));border:3px solid var(--line);border-radius:18px;padding:1rem 1.1rem;color:var(--muted);box-shadow:0 18px 42px rgba(0,0,0,.35)}
+.hero-steps li:nth-child(1){border-color:rgba(245,158,11,.85)}
+.hero-steps li:nth-child(2){border-color:rgba(45,212,191,.85)}
+.hero-steps li:nth-child(3){border-color:rgba(167,139,250,.85)}
+.hero-steps span{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;font-weight:900;font-size:1.15rem;color:#1a1205;background:var(--amber)}
+.hero-steps li:nth-child(2) span{background:var(--teal);color:#04211c}
+.hero-steps li:nth-child(3) span{background:#a78bfa;color:#1e1040}
+.hero-steps strong{display:block;color:#fff;font-size:1.05rem;margin-bottom:.15rem}
+@media (max-width:760px){.hero-steps{grid-template-columns:1fr}}

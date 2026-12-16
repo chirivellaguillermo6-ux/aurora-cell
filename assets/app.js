@@ -611,6 +611,13 @@
     });
   });
   drawChart(series(), 0);
+
+  /* Un solo toque desde la portada: baja a las pruebas y las ejecuta */
+  document.querySelectorAll(".js-autorun-live").forEach(function (link) {
+    link.addEventListener("click", function () {
+      setTimeout(function () { if (!runBtn.disabled) runBtn.click(); }, reduced ? 60 : 650);
+    });
+  });
 })();
 
 /* ---------- Tu camino: ruta según el visitante ---------- */

@@ -1,6 +1,12 @@
 {
- "actualizado": "2026-12-15",
+ "actualizado": "2026-12-16",
  "novedades": [
+  {
+   "fecha": "2026-12-16",
+   "titulo": "Un toque y se comprueba solo: Aurora Cell en menos de un minuto",
+   "descripcion": "La portada estrena una tira de tres pasos en color —toca el botón, míralo comprobarse, descarga y opina— y el botón «Pruébalo en vivo ahora» ya no solo baja a la sección: ejecuta automáticamente las cuatro pruebas en vivo con un solo toque, sin instalar nada ni registrarse. También funciona tocando la imagen de Pruebas en vivo. Datos sintéticos, sin enviar ningún dato y sin promesas que no se puedan comprobar en la propia página.",
+   "etiqueta": "Web"
+  },
   {
    "fecha": "2026-12-15",
    "titulo": "Comprueba el sello de un informe en un paso",
