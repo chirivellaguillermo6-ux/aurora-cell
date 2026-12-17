@@ -355,3 +355,23 @@ p{margin:0 0 1em}
 .hero-steps li:nth-child(3) span{background:#a78bfa;color:#1e1040}
 .hero-steps strong{display:block;color:#fff;font-size:1.05rem;margin-bottom:.15rem}
 @media (max-width:760px){.hero-steps{grid-template-columns:1fr}}
+
+/* Ada y Leo en vídeo + Navidad (petición de Miguel, 17-12-2026) */
+.section-ada-leo{position:relative;overflow:hidden;background:radial-gradient(900px 480px at 8% 0%,rgba(34,197,94,.30),transparent 62%),radial-gradient(850px 500px at 95% 105%,rgba(245,158,11,.32),transparent 62%),radial-gradient(700px 420px at 55% 45%,rgba(251,113,133,.18),transparent 65%),linear-gradient(165deg,#0a2a24,#071018 74%)}
+.section-ada-leo::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(circle,rgba(255,255,255,.85) 1.6px,transparent 1.8px),radial-gradient(circle,rgba(255,255,255,.55) 1.2px,transparent 1.4px);background-size:130px 130px,86px 86px;background-position:0 0,42px 58px;animation:nieve 16s linear infinite}
+@keyframes nieve{from{background-position:0 -130px,42px -28px}to{background-position:26px 130px,68px 144px}}
+.section-ada-leo .wrap{position:relative}
+.section-ada-leo h2{color:#fff}
+.ada-leo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.6rem;margin-top:2.2rem;max-width:880px;margin-left:auto;margin-right:auto}
+.ada-leo-card{margin:0;background:linear-gradient(170deg,#12344a,#0c2436);border:3px solid rgba(34,197,94,.85);border-radius:22px;overflow:hidden;box-shadow:0 24px 58px rgba(0,0,0,.45)}
+.ada-leo-card:nth-child(2){border-color:rgba(245,158,11,.9)}
+.ada-leo-card .video-player{border:0;border-radius:0;box-shadow:none;max-height:none}
+.ada-leo-card figcaption{padding:1.25rem 1.35rem 1.4rem}
+.ada-leo-card h3{color:#fff;font-size:1.3rem}
+.ada-leo-card p{color:var(--muted)}
+.navidad-card{margin:2.2rem auto 0;max-width:880px;background:linear-gradient(165deg,rgba(20,70,52,.96),rgba(12,36,54,.97));border:3px solid var(--amber);border-radius:22px;padding:1.7rem;box-shadow:0 24px 58px rgba(0,0,0,.45);text-align:center}
+.navidad-title{font-size:1.7rem;font-weight:900;color:#fff;margin-bottom:.5rem}
+.navidad-card p{color:var(--muted);max-width:44rem;margin-left:auto;margin-right:auto}
+.navidad-actions{justify-content:center;margin-bottom:.4rem}
+@media (prefers-reduced-motion:reduce){.section-ada-leo::before{animation:none}}
+@media (max-width:640px){.navidad-actions .btn{flex:1 1 100%;text-align:center}.navidad-card{padding:1.25rem}}

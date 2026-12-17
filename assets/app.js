@@ -400,67 +400,81 @@
     });
 })();
 
-/* ---------- Vídeo explicativo incrustado ---------- */
+/* ---------- Vídeos incrustados por fragmentos (explicativo + Ada y Leo) ---------- */
 (function () {
-  var video = document.getElementById("aurora-video");
-  var button = document.getElementById("video-load");
-  var status = document.getElementById("video-status");
-  if (!video || !button) return;
-
-  function chunkUrl(n) {
-    var padded = ("00" + n).slice(-3);
-    return "assets/video-chunks/aurora-cell-video-explicativo.mp4.b64-" + padded + ".txt";
-  }
   function decodeBase64(text) {
     var binary = window.atob(text.replace(/\s/g, ""));
     var bytes = new Uint8Array(binary.length);
     for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     return bytes;
   }
-  function loadVideo() {
-    var total = parseInt(video.getAttribute("data-video-chunks"), 10) || 0;
-    var parts = new Array(total);
-    var done = 0;
-    button.disabled = true;
-    button.querySelector("span:last-child").textContent = "Cargando el vídeo…";
-    status.textContent = "Cargando el vídeo, un momento…";
-
-    var requests = [];
-    for (var n = 1; n <= total; n++) {
-      (function (index) {
-        requests.push(fetch(chunkUrl(index))
-          .then(function (r) {
-            if (!r.ok) throw new Error("No se pudo cargar una parte del vídeo");
-            return r.text();
-          })
-          .then(function (text) {
-            parts[index - 1] = decodeBase64(text);
-            done += 1;
-            status.textContent = "Cargando el vídeo… " + Math.round(done / total * 100) + " %";
-          }));
-      })(n);
+  document.querySelectorAll("[data-video-load]").forEach(function (button) {
+    var video = document.getElementById(button.getAttribute("data-video-load"));
+    if (!video) return;
+    var status = document.querySelector('[data-video-status="' + video.id + '"]');
+    var base = video.getAttribute("data-video-base") || "";
+    function chunkUrl(n) {
+      var padded = ("00" + n).slice(-3);
+      return base + padded + ".txt";
     }
-
-    Promise.all(requests)
-      .then(function () {
-        var blob = new Blob(parts, { type: "video/mp4" });
-        video.src = URL.createObjectURL(blob);
-        video.load();
-        button.hidden = true;
-        status.textContent = "Vídeo listo. Pulsa reproducir cuando quieras.";
-        var play = video.play();
-        if (play && play.catch) play.catch(function () {
-          status.textContent = "Vídeo listo. Pulsa el botón de reproducir del reproductor.";
+    button.addEventListener("click", function () {
+      var total = parseInt(video.getAttribute("data-video-chunks"), 10) || 0;
+      var parts = new Array(total);
+      var done = 0;
+      button.disabled = true;
+      button.querySelector("span:last-child").textContent = "Cargando el vídeo…";
+      if (status) status.textContent = "Cargando el vídeo, un momento…";
+      var requests = [];
+      for (var n = 1; n <= total; n++) {
+        (function (index) {
+          requests.push(fetch(chunkUrl(index))
+            .then(function (r) {
+              if (!r.ok) throw new Error("No se pudo cargar una parte del vídeo");
+              return r.text();
+            })
+            .then(function (text) {
+              parts[index - 1] = decodeBase64(text);
+              done += 1;
+              if (status) status.textContent = "Cargando el vídeo… " + Math.round(done / total * 100) + " %";
+            }));
+        })(n);
+      }
+      Promise.all(requests)
+        .then(function () {
+          var blob = new Blob(parts, { type: "video/mp4" });
+          video.src = URL.createObjectURL(blob);
+          video.load();
+          button.hidden = true;
+          if (status) status.textContent = "Vídeo listo. Pulsa reproducir cuando quieras.";
+          var play = video.play();
+          if (play && play.catch) play.catch(function () {
+            if (status) status.textContent = "Vídeo listo. Pulsa el botón de reproducir del reproductor.";
+          });
+        })
+        .catch(function () {
+          button.disabled = false;
+          button.querySelector("span:last-child").textContent = "Intentar cargar el vídeo otra vez";
+          if (status) status.textContent = "No se pudo cargar el vídeo aquí. Inténtalo otra vez en un momento.";
         });
-      })
-      .catch(function () {
-        button.disabled = false;
-        button.querySelector("span:last-child").textContent = "Intentar cargar el vídeo otra vez";
-        status.textContent = "No se pudo cargar el vídeo aquí. Puedes verlo también en Facebook con el enlace de esta sección.";
-      });
-  }
+    });
+  });
 
-  button.addEventListener("click", loadVideo);
+  /* Copiar mensaje navideño para compartir */
+  var copyBtn = document.getElementById("navidad-copy");
+  var copied = document.getElementById("navidad-copied");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", function () {
+      var text = "🎄 Regala curiosidad esta Navidad: dos vídeos cortos de Ada y Leo explican el ADN en lenguaje sencillo, con Aurora Cell. https://aurora-cell.vercel.app/#ada-y-leo";
+      function done() { if (copied) copied.textContent = "Mensaje copiado. Pégalo donde quieras compartirlo."; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          if (copied) copied.textContent = text;
+        });
+      } else if (copied) {
+        copied.textContent = text;
+      }
+    });
+  }
 })();
 
 /* Pruebas en vivo: comprobaciones reales en el navegador con datos sintéticos */

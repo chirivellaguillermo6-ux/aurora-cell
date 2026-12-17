@@ -33,6 +33,7 @@
     <a href="#inicio">Inicio</a>
     <a href="#tu-camino">Tu camino</a>
     <a href="#video">Vídeo</a>
+    <a href="#ada-y-leo">Ada y Leo 🎄</a>
     <a href="#que-es">Qué es</a>
     <a href="#historia">Historia</a>
     <a href="#como-funciona">Cómo funciona</a>
@@ -57,7 +58,7 @@
 <section id="inicio" class="hero">
   <canvas id="hero-canvas" aria-hidden="true"></canvas>
   <div class="hero-inner">
-    <p class="eyebrow"><span class="hero-badge">✨ Nuevo: un toque y se comprueba solo</span> Plataforma local para Windows · Investigación computacional</p>
+    <p class="eyebrow"><span class="hero-badge">🎄 Nuevo en Navidad: dos vídeos de Ada y Leo</span> Plataforma local para Windows · Investigación computacional</p>
     <h1>Que cada resultado pueda <em>recuperarse, repetirse y comprobarse</em>.</h1>
     <p class="lead"><strong>Biblioteca para aprender, laboratorio para practicar e investigar con método, y escuela para empezar desde cero.</strong> Aurora Cell conecta documentos, datos, simulaciones, versiones, revisiones e informes dentro de un mismo proyecto, en tu propio ordenador. Así, otra persona puede reconstruir el contexto y verificar cómo se llegó a cada resultado, sin buscar entre carpetas sueltas.</p>
     <div class="hero-actions">
@@ -66,6 +67,7 @@
       <a class="btn btn-ghost" href="#tu-camino">Elige tu camino</a>
       <a class="btn btn-ghost" href="#demostracion">Demostración A/B</a>
       <a class="btn btn-ghost" href="#piloto">Propuesta de piloto</a>
+      <a class="btn btn-ghost" href="#ada-y-leo">🎬 Vídeos de Ada y Leo (40 s)</a>
       <a class="btn btn-ghost" href="#video">Ver el vídeo (2 min 32 s)</a>
     </div>
     <ol class="hero-steps" aria-label="Aurora Cell en menos de un minuto, en tres pasos">
@@ -140,17 +142,75 @@
     </div>
     <figure class="video-figure">
       <div class="video-frame">
-        <video id="aurora-video" class="video-player" controls preload="metadata" playsinline poster="https://aurora-cell.vercel.app/assets/aurora-cell-video-portada.jpg" title="Vídeo explicativo de Aurora Cell" aria-label="Vídeo explicativo de Aurora Cell, de 2 minutos y 32 segundos" data-video-chunks="55">
+        <video id="aurora-video" class="video-player" controls preload="metadata" playsinline poster="https://aurora-cell.vercel.app/assets/aurora-cell-video-portada.jpg" title="Vídeo explicativo de Aurora Cell" aria-label="Vídeo explicativo de Aurora Cell, de 2 minutos y 32 segundos" data-video-chunks="55" data-video-base="assets/video-chunks/aurora-cell-video-explicativo.mp4.b64-">
           Tu navegador no puede reproducir este vídeo. Puedes verlo en <a href="https://facebook.com/reel/2757386861384802/" target="_blank" rel="noopener">Facebook</a>.
         </video>
-        <button class="video-load" id="video-load" type="button" aria-controls="aurora-video">
+        <button class="video-load" id="video-load" type="button" aria-controls="aurora-video" data-video-load="aurora-video">
           <span class="video-load-icon" aria-hidden="true">▶</span>
           <span>Cargar y ver el vídeo</span>
         </button>
       </div>
       <figcaption>Vídeo explicativo de Aurora Cell · Duración: 2 min 32 s</figcaption>
-      <p class="video-status" id="video-status" aria-live="polite"></p>
+      <p class="video-status" id="video-status" aria-live="polite" data-video-status="aurora-video"></p>
     </figure>
+  </div>
+</section>
+
+
+<!-- ============ ADA Y LEO: VÍDEOS DE EJEMPLO ============ -->
+<section id="ada-y-leo" class="section section-ada-leo">
+  <div class="wrap">
+    <p class="eyebrow">🎄 Nuevo en Navidad · Aprende en 40 segundos</p>
+    <h2>Ada y Leo te lo enseñan en vídeo: el ADN, paso a paso</h2>
+    <p class="section-lead">Ada explica y Leo lo pone a prueba. Estos dos vídeos cortos de ejemplo, elegidos por Miguel para compartirlos estas fiestas, enseñan cómo se aprende a investigar con Aurora Cell: una pregunta clara, una comparación A/B y una conclusión sin exagerar. Son ejemplos educativos con <strong>datos sintéticos de práctica</strong>: no son células reales ni prometen resultados médicos.</p>
+
+    <div class="ada-leo-grid">
+      <figure class="ada-leo-card">
+        <div class="video-frame">
+          <video id="ada-leo-video-06" class="video-player" controls preload="metadata" playsinline poster="https://aurora-cell.vercel.app/assets/ada-leo-sesion-06-portada.jpg" title="Ada y Leo: dónde está el ADN y qué es un gen" aria-label="Vídeo de Ada y Leo, dónde está el ADN y qué es un gen, de 40 segundos" data-video-chunks="57" data-video-base="assets/video-chunks/ada-leo-sesion-06.mp4.b64-">
+            Tu navegador no puede reproducir este vídeo.
+          </video>
+          <button class="video-load" type="button" aria-controls="ada-leo-video-06" data-video-load="ada-leo-video-06">
+            <span class="video-load-icon" aria-hidden="true">▶</span>
+            <span>Cargar y ver (40 s)</span>
+          </button>
+        </div>
+        <figcaption>
+          <h3>1 · ¿Dónde está el ADN y qué es un gen?</h3>
+          <p>Ada lo compara con un libro de recetas guardado en el núcleo de la célula. Leo lo prueba con datos inventados: con «marcapáginas» para encontrar la receta salen proteínas usables el 95-96 % de las veces; sin ellos, el 0 %. Lección: encontrar el sitio correcto importa tanto como copiar bien.</p>
+          <p class="video-status" aria-live="polite" data-video-status="ada-leo-video-06"></p>
+        </figcaption>
+      </figure>
+
+      <figure class="ada-leo-card">
+        <div class="video-frame">
+          <video id="ada-leo-video-07" class="video-player" controls preload="metadata" playsinline poster="https://aurora-cell.vercel.app/assets/ada-leo-sesion-07-portada.jpg" title="Ada y Leo: cómo se lee un gen y se fabrica una proteína" aria-label="Vídeo de Ada y Leo, cómo se lee un gen y se fabrica una proteína, de 40 segundos" data-video-chunks="57" data-video-base="assets/video-chunks/ada-leo-sesion-07.mp4.b64-">
+            Tu navegador no puede reproducir este vídeo.
+          </video>
+          <button class="video-load" type="button" aria-controls="ada-leo-video-07" data-video-load="ada-leo-video-07">
+            <span class="video-load-icon" aria-hidden="true">▶</span>
+            <span>Cargar y ver (40 s)</span>
+          </button>
+        </div>
+        <figcaption>
+          <h3>2 · ¿Cómo se lee un gen y se fabrica una proteína?</h3>
+          <p>La célula copia la receta en un mensaje y el ribosoma lo lee de tres en tres letras, uniendo piezas hasta formar la proteína. En la práctica de Leo, leyendo bien salen usables el 97-98,5 %; desplazado una sola letra, el 0 %. Una letra cambia toda la lectura.</p>
+          <p class="video-status" aria-live="polite" data-video-status="ada-leo-video-07"></p>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="navidad-card">
+      <p class="navidad-title">🎄 Regala curiosidad esta Navidad</p>
+      <p>Si conoces a alguien a quien le gustaría entender el ADN en lenguaje sencillo —un estudiante, un nieto curioso, un docente—, pásale esta página. Es gratis, no hace falta registrarse y los vídeos duran 40 segundos. Así crece Aurora Cell: de persona a persona.</p>
+      <div class="hero-actions navidad-actions">
+        <a class="btn btn-primary" href="https://wa.me/?text=🎄%20Regala%20curiosidad%20esta%20Navidad%3A%20dos%20vídeos%20cortos%20de%20Ada%20y%20Leo%20explican%20el%20ADN%20en%20lenguaje%20sencillo%2C%20con%20Aurora%20Cell.%20https%3A%2F%2Faurora-cell.vercel.app%2F%23ada-y-leo" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+        <a class="btn btn-ghost" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Faurora-cell.vercel.app%2F%23ada-y-leo" target="_blank" rel="noopener">Compartir en Facebook</a>
+        <button class="btn btn-ghost" type="button" id="navidad-copy">Copiar mensaje navideño</button>
+      </div>
+      <p class="path-copied" id="navidad-copied" aria-live="polite"></p>
+      <p class="note">Vídeos educativos de ejemplo con datos sintéticos. Creado por Juan Miguel Guillem Chirivella.</p>
+    </div>
   </div>
 </section>
 
