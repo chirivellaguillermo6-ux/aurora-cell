@@ -429,8 +429,16 @@
         (function (index) {
           requests.push(fetch(chunkUrl(index))
             .then(function (r) {
-              if (!r.ok) throw new Error("No se pudo cargar una parte del vídeo");
+              if (!r.ok) throw new Error("parte no encontrada aquí");
               return r.text();
+            })
+            .catch(function () {
+              /* Respaldo: la copia gemela en GitHub Pages guarda los mismos fragmentos */
+              return fetch("https://chirivellaguillermo6-ux.github.io/aurora-cell/" + chunkUrl(index))
+                .then(function (r) {
+                  if (!r.ok) throw new Error("No se pudo cargar una parte del vídeo");
+                  return r.text();
+                });
             })
             .then(function (text) {
               parts[index - 1] = decodeBase64(text);
