@@ -178,6 +178,77 @@ def summarize_growth(capacity, points):
     }
 
 
+def find_anomalies(series, expected_leader=None, expected_reason=""):
+    """Señala lo que sale al contrario de lo esperado, con números.
+
+    Regla de trabajo de Miguel (17-12-2026): lo raro que sale a la parte
+    contraria es lo que más hay que estudiar, porque ahí puede haber algo
+    bueno que sacar. Aquí se detecta, sin concluir nada: (1) una serie que
+    baja cuando debería subir o mantenerse, (2) un cambio de quién va
+    delante entre las dos primeras condiciones y (3) un resultado final
+    contrario al que anuncian los parámetros. Cada anomalía lleva sus
+    números para estudiar el porqué —efecto real, azar, método de cálculo,
+    parámetro no guardado o error de registro— antes de sacar conclusiones.
+    """
+    anomalies = []
+    for item in series:
+        points, value_key = item["points"], item["value_key"]
+        for previous, current in zip(points, points[1:]):
+            drop = previous[value_key] - current[value_key]
+            if drop > 1e-9:
+                anomalies.append({
+                    "tipo": "bajada-contraria",
+                    "mensaje": (
+                        f"{item['label']} baja de {previous[value_key]} a "
+                        f"{current[value_key]}{item.get('unit', '')} en "
+                        f"t={current[item['time_key']]}{item.get('time_unit', '')} "
+                        f"(caída de {round(drop, 6)}{item.get('unit', '')}), "
+                        "cuando se esperaba que subiera o se mantuviera."
+                    ),
+                })
+    if len(series) >= 2:
+        first, second = series[0], series[1]
+        leader = None
+        for p_first, p_second in zip(first["points"], second["points"]):
+            diff = p_first[first["value_key"]] - p_second[second["value_key"]]
+            current_leader = (
+                first["label"] if diff > 1e-9
+                else second["label"] if diff < -1e-9 else None
+            )
+            if current_leader and leader and current_leader != leader:
+                anomalies.append({
+                    "tipo": "cambio-de-lider",
+                    "mensaje": (
+                        f"Cambia quién va delante: {leader} iba por delante y "
+                        f"en t={p_first[first['time_key']]}"
+                        f"{first.get('time_unit', '')} pasa a ir delante "
+                        f"{current_leader} ({p_first[first['value_key']]} frente "
+                        f"a {p_second[second['value_key']]}{first.get('unit', '')})."
+                    ),
+                })
+            if current_leader:
+                leader = current_leader
+        if expected_leader:
+            finals = {
+                item["label"]: item["points"][-1][item["value_key"]]
+                for item in series if item["points"]
+            }
+            best = max(finals.values()) if finals else None
+            if expected_leader in finals and finals[expected_leader] < best - 1e-9:
+                winner = max(finals, key=finals.get)
+                anomalies.append({
+                    "tipo": "resultado-contrario",
+                    "mensaje": (
+                        f"Resultado contrario a los parámetros: se esperaba que "
+                        f"terminara delante {expected_leader} ({expected_reason}), "
+                        f"pero terminó delante {winner} "
+                        f"({finals[winner]} frente a {finals[expected_leader]}"
+                        f"{series[0].get('unit', '')})."
+                    ),
+                })
+    return anomalies
+
+
 def parse_csv(text: str):
     reader = csv.DictReader(io.StringIO(text))
     if not reader.fieldnames:
@@ -500,6 +571,59 @@ def build_report(db, project_id):
             "Unidades relativas inventadas para practicar el método; "
             "no describen tejido ni pacientes reales.",
         ]
+    # Anomalías a estudiar: lo que salga al contrario de lo esperado se
+    # señala con números en el propio informe, para estudiar el porqué
+    # antes de concluir (regla de Miguel, 17-12-2026).
+    anomalies = []
+    if simulations:
+        taus = {
+            sim["label"]: sim["resistance_ohm"] * sim["capacitance_farad"]
+            for sim in simulations
+        }
+        fastest_label = min(taus, key=taus.get)
+        anomalies += find_anomalies(
+            [{"label": sim["label"], "points": json.loads(sim["points_json"]),
+              "time_key": "t_s", "value_key": "voltage_v",
+              "unit": " V", "time_unit": " s"} for sim in simulations],
+            expected_leader=(
+                fastest_label
+                if list(taus.values()).count(min(taus.values())) == 1 else None
+            ),
+            expected_reason="menor constante de tiempo τ",
+        )
+    if growth:
+        rates = {sim["label"]: sim["growth_rate"] for sim in growth}
+        fastest_label = max(rates, key=rates.get)
+        anomalies += find_anomalies(
+            [{"label": sim["label"], "points": json.loads(sim["points_json"]),
+              "time_key": "t_days", "value_key": "value",
+              "unit": "", "time_unit": " días"} for sim in growth],
+            expected_leader=(
+                fastest_label
+                if list(rates.values()).count(max(rates.values())) == 1 else None
+            ),
+            expected_reason="mayor ritmo de crecimiento",
+        )
+    if simulations or growth:
+        lines += ["", "## Anomalías a estudiar", ""]
+        if anomalies:
+            lines += [f"- ⚠ {item['mensaje']}" for item in anomalies]
+            lines += [
+                "",
+                "Antes de concluir, estudiar el porqué entrelazado: repetir "
+                "la misma prueba de varias formas y separar efecto real, "
+                "azar, método de cálculo, parámetro no guardado o error de "
+                "registro. Lo que sale al contrario es lo que más hay que "
+                "estudiar: ahí puede haber algo bueno que sacar.",
+            ]
+        else:
+            lines.append(
+                "- Sin anomalías: ninguna serie bajó cuando debía subir, no "
+                "cambió quién va delante y el resultado final coincide con "
+                "lo que anuncian los parámetros. Si apareciera una, "
+                "quedaría señalada aquí con sus números para estudiar el "
+                "porqué antes de concluir."
+            )
     lines += ["", "## Revisión"]
     lines += [
         f"- {review['note']} (registrada: {review['created_at']})" for review in reviews

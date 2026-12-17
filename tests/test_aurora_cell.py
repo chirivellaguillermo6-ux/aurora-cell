@@ -352,5 +352,50 @@ class AuroraCellTest(unittest.TestCase):
         self.assertIn("no diagnostica", leucemia["respuesta"])
 
 
+    def test_anomaly_detector_flags_contrary_results_with_numbers(self):
+        def growth_series(label, rate):
+            return {"label": label,
+                    "points": aurora_cell.simulate_growth(1.0, rate, 10.0, 10.0),
+                    "time_key": "t_days", "value_key": "value",
+                    "time_unit": " días"}
+
+        # Normal: A con mayor ritmo va delante siempre, sin anomalías.
+        normal = aurora_cell.find_anomalies(
+            [growth_series("A", 0.55), growth_series("B", 0.35)],
+            expected_leader="A", expected_reason="mayor ritmo de crecimiento",
+        )
+        self.assertEqual(normal, [])
+        # Entrelazado: ritmos intercambiados dan el resultado espejo y
+        # tampoco son anomalía si lo esperado sigue a los parámetros.
+        swapped = aurora_cell.find_anomalies(
+            [growth_series("A", 0.35), growth_series("B", 0.55)],
+            expected_leader="B", expected_reason="mayor ritmo de crecimiento",
+        )
+        self.assertEqual(swapped, [])
+        # Bajada contraria plantada: se detecta con sus números.
+        altered = growth_series("A", 0.55)
+        altered["points"] = [dict(p) for p in altered["points"]]
+        altered["points"][16]["value"] = 5.0
+        found = aurora_cell.find_anomalies(
+            [altered, growth_series("B", 0.35)],
+            expected_leader="A", expected_reason="mayor ritmo de crecimiento",
+        )
+        self.assertTrue(any(a["tipo"] == "bajada-contraria" for a in found))
+        self.assertTrue(any("6.347793" in a["mensaje"] for a in found))
+        # Resultado contrario: esperar A delante cuando B tiene más ritmo.
+        contrary = aurora_cell.find_anomalies(
+            [growth_series("A", 0.35), growth_series("B", 0.55)],
+            expected_leader="A", expected_reason="mayor ritmo de crecimiento",
+        )
+        self.assertTrue(any(a["tipo"] == "resultado-contrario" for a in contrary))
+        # Y el informe del laboratorio incluye la sección, sin anomalías.
+        with tempfile.TemporaryDirectory() as tmp:
+            db = aurora_cell.connect(Path(tmp) / "test.sqlite3")
+            result = aurora_cell.run_lab_scenario(db, "placenta")
+            self.assertIn("## Anomalías a estudiar", result["report"])
+            self.assertIn("Sin anomalías", result["report"])
+            db.close()
+
+
 if __name__ == "__main__":
     unittest.main()

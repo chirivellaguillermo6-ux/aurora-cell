@@ -3,6 +3,12 @@
  "novedades": [
   {
    "fecha": "2026-12-17",
+   "titulo": "Detector de anomalías: lo que sale al contrario se señala solo, con números",
+   "descripcion": "Aplicando la regla de Miguel —lo que sale raro y a la parte contraria de lo esperado es lo que más hay que estudiar—, el informe del prototipo estrena la sección «Anomalías a estudiar»: señala bajadas contrarias, cambios de quién va delante entre A y B y resultados finales contrarios a los parámetros, cada uno con sus números, o dice claramente que no hubo ninguna. Y la web suma una quinta prueba en vivo que lo demuestra delante de ti: serie normal con 0 anomalías y una bajada plantada a propósito que el detector caza. Datos sintéticos, sin promesas médicas. Pruebas: 12 de 12 correctas.",
+   "etiqueta": "Prototipo"
+  },
+  {
+   "fecha": "2026-12-17",
    "titulo": "🎄 Navidad con Ada y Leo: dos vídeos cortos para aprender el ADN",
    "descripcion": "A propuesta de Miguel, la web estrena dos vídeos de ejemplo de Ada y Leo, de 40 segundos cada uno: dónde está el ADN y qué es un gen, y cómo se lee un gen y se fabrica una proteína. Ada explica en lenguaje sencillo y Leo lo pone a prueba con datos sintéticos, con su explicación debajo de cada vídeo. Y para estas fiestas, «Regala curiosidad esta Navidad»: botones para compartir la página por WhatsApp o Facebook, o copiar un mensaje navideño listo para enviar. Ejemplos educativos, sin promesas médicas y sin registrarse.",
    "etiqueta": "Web"

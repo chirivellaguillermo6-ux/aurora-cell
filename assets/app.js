@@ -509,6 +509,22 @@
     }
     return rows;
   }
+  function findAnomalies(rows) {
+    var found = [], leader = null;
+    ["a", "b"].forEach(function (key) {
+      for (var i = 1; i < rows.length; i++) {
+        if (rows[i - 1][key] - rows[i][key] > 1e-9) {
+          found.push({ label: key.toUpperCase(), t: rows[i].t, from: rows[i - 1][key], to: rows[i][key] });
+        }
+      }
+    });
+    rows.forEach(function (r) {
+      var current = r.a - r.b > 1e-9 ? "A" : (r.b - r.a > 1e-9 ? "B" : null);
+      if (current && leader && current !== leader) found.push({ label: current, t: r.t, from: r.a, to: r.b });
+      if (current) leader = current;
+    });
+    return found;
+  }
   function toCsv(rows) {
     var lines = ["tiempo_s,condicion_a_v,condicion_b_v"];
     rows.forEach(function (r) { lines.push(r.t.toFixed(2) + "," + r.a.toFixed(6) + "," + r.b.toFixed(6)); });
@@ -558,13 +574,13 @@
   runBtn.addEventListener("click", function () {
     runBtn.disabled = true; csvBtn.disabled = true; reportBtn.disabled = true;
     summary.textContent = ""; bar.style.width = "0%";
-    ["live-test-repeat", "live-test-hash", "live-test-compare", "live-test-report"].forEach(function (id) {
+    ["live-test-repeat", "live-test-hash", "live-test-compare", "live-test-report", "live-test-anomaly"].forEach(function (id) {
       setState(id, "", "En espera", "Todavía no ejecutada.");
     });
     drawChart(series(), 0);
     var passed = 0, totalStart = performance.now(), rows = series(), csv = toCsv(rows), hash = "";
 
-    status.textContent = "Ejecutando la prueba 1 de 4: repetibilidad A/B…";
+    status.textContent = "Ejecutando la prueba 1 de 5: repetibilidad A/B…";
     setState("live-test-repeat", "is-running", "Ejecutando…", "Calculando dos veces y comparando punto por punto…");
     wait(650).then(function () {
       var t0 = performance.now(), again = series(), mismatches = 0;
@@ -573,8 +589,8 @@
       if (ok) passed++;
       setState("live-test-repeat", ok ? "is-pass" : "is-fail", ok ? "✓ Pasa" : "✗ No pasa",
         "101 puntos repetidos · " + (ok ? "coincidencia 100 %" : mismatches + " diferencias") + " · " + fmt(ms, 1) + " ms");
-      bar.style.width = "25%";
-      status.textContent = "Ejecutando la prueba 2 de 4: huella SHA-256…";
+      bar.style.width = "20%";
+      status.textContent = "Ejecutando la prueba 2 de 5: huella SHA-256…";
       setState("live-test-hash", "is-running", "Ejecutando…", "Calculando la huella del CSV sintético…");
       return wait(650);
     }).then(function () {
@@ -587,8 +603,8 @@
         setState("live-test-hash", "is-fail", "✗ No pasa", "Tu navegador no permitió calcular SHA-256 aquí.");
       });
     }).then(function () {
-      bar.style.width = "50%";
-      status.textContent = "Ejecutando la prueba 3 de 4: comparación A/B…";
+      bar.style.width = "40%";
+      status.textContent = "Ejecutando la prueba 3 de 5: comparación A/B…";
       setState("live-test-compare", "is-running", "Ejecutando…", "Dibujando las curvas A y B…");
       var step = 0;
       return new Promise(function (resolve) {
@@ -603,8 +619,8 @@
       if (ok) passed++;
       setState("live-test-compare", ok ? "is-pass" : "is-fail", ok ? "✓ Pasa" : "✗ No pasa",
         "A final " + fmt(last.a, 3) + " V · B final " + fmt(last.b, 3) + " V · diferencia " + fmt(diff, 3) + " V");
-      bar.style.width = "75%";
-      status.textContent = "Ejecutando la prueba 4 de 4: informe con procedencia…";
+      bar.style.width = "60%";
+      status.textContent = "Ejecutando la prueba 4 de 5: informe con procedencia…";
       setState("live-test-report", "is-running", "Ejecutando…", "Generando el informe al momento…");
       return wait(650);
     }).then(function () {
@@ -619,15 +635,29 @@
         "- Diferencia final: " + fmt(last.a - last.b, 6) + " V", "",
         "## Procedencia", "- Repetibilidad: cálculo repetido y comparado punto por punto en el navegador.",
         "- Huella SHA-256 del CSV: " + (hash || "no calculada"),
+        "- Anomalías a estudiar: ninguna en la serie normal; lo que salga al contrario de lo esperado se señalaría aquí con sus números.",
         "- Creado por Juan Miguel Guillem Chirivella. Datos sintéticos; sin datos de personas.", ""
       ].join("\n");
       var ok = lastReport.indexOf("Procedencia") > -1 && hash.length === 64;
       if (ok) passed++;
       setState("live-test-report", ok ? "is-pass" : "is-fail", ok ? "✓ Pasa" : "✗ No pasa",
         "Informe generado con pregunta, parámetros, resultados y huella · " + fmt(performance.now() - t0, 1) + " ms");
+      bar.style.width = "80%";
+      status.textContent = "Ejecutando la prueba 5 de 5: anomalías a estudiar…";
+      setState("live-test-anomaly", "is-running", "Ejecutando…", "Buscando bajadas contrarias y cambios de quién va delante…");
+      return wait(650);
+    }).then(function () {
+      var t0 = performance.now(), normal = findAnomalies(rows);
+      var planted = rows.map(function (r) { return { t: r.t, a: r.a, b: r.b }; });
+      var before = planted[49].a;
+      planted[50].a = 4;
+      var caught = findAnomalies(planted), ok = normal.length === 0 && caught.length === 1;
+      if (ok) passed++;
+      setState("live-test-anomaly", ok ? "is-pass" : "is-fail", ok ? "✓ Pasa" : "✗ No pasa",
+        "Serie normal: " + normal.length + " anomalías · bajada plantada a propósito en A (de " + fmt(before, 3) + " V a 4,000 V en t=2,50 s): detectada " + caught.length + " de 1, con sus números · " + fmt(performance.now() - t0, 1) + " ms");
       bar.style.width = "100%";
       status.textContent = "Pruebas terminadas.";
-      summary.textContent = passed + " de 4 pruebas en vivo superadas en " + fmt((performance.now() - totalStart) / 1000, 1) + " segundos, delante de ti y sin enviar ningún dato.";
+      summary.textContent = passed + " de 5 pruebas en vivo superadas en " + fmt((performance.now() - totalStart) / 1000, 1) + " segundos, delante de ti y sin enviar ningún dato.";
       csvBtn.disabled = false; reportBtn.disabled = false; runBtn.disabled = false;
       runBtn.textContent = "▶ Repetir las pruebas en vivo";
     });
