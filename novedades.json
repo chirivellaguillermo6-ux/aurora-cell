@@ -1,6 +1,12 @@
 {
- "actualizado": "2026-12-17",
+ "actualizado": "2026-12-18",
  "novedades": [
+  {
+   "fecha": "2026-12-18",
+   "titulo": "✨ Sorpresa: caza el dato cambiado en 20 segundos",
+   "descripcion": "La web estrena un mini reto interactivo para entender Aurora Cell jugando: seis mediciones sintéticas quedan selladas con su huella SHA-256, alguien toca un solo dato sin avisar y el visitante tiene que encontrarlo tocando la tarjeta sospechosa. Al revelar la respuesta, Aurora Cell enseña qué cifra cambió, de cuánto a cuánto, en cuánto tiempo lo cazaste y cómo la huella deja de coincidir. Es la misma idea que protege un informe real, sin instalar nada, sin registrarse y sin enviar datos. Datos sintéticos, sin promesas médicas.",
+   "etiqueta": "Sorpresa"
+  },
   {
    "fecha": "2026-12-17",
    "titulo": "Detector de anomalías: lo que sale al contrario se señala solo, con números",

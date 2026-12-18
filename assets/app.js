@@ -789,3 +789,141 @@
 
   show("curioso");
 })();
+
+/* ---------- Sorpresa: caza el dato cambiado ---------- */
+(function () {
+  var grid = document.getElementById("surprise-grid");
+  var startBtn = document.getElementById("surprise-start");
+  var copyBtn = document.getElementById("surprise-copy");
+  var status = document.getElementById("surprise-status");
+  var seal = document.getElementById("surprise-seal");
+  var hashBefore = document.getElementById("surprise-hash-before");
+  var hashAfter = document.getElementById("surprise-hash-after");
+  var copied = document.getElementById("surprise-copied");
+  if (!grid || !startBtn || !status) return;
+
+  var labels = ["Muestra 1", "Muestra 2", "Muestra 3", "Muestra 4", "Muestra 5", "Muestra 6"];
+  var original = [], current = [], changedIndex = -1, startedAt = 0, state = "ready", resultText = "";
+
+  function fmt(n) { return n.toFixed(2).replace(".", ","); }
+  function canonical(values) {
+    return labels.map(function (label, i) { return label + "=" + values[i].toFixed(2) + " V"; }).join("\n");
+  }
+  function sha256(text) {
+    if (!window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.resolve(null);
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+        return ("0" + b.toString(16)).slice(-2);
+      }).join("");
+    }).catch(function () { return null; });
+  }
+  function shortHash(hash) { return hash ? hash.slice(0, 18) + "…" : "no disponible en este navegador"; }
+
+  function render(enabled) {
+    grid.innerHTML = "";
+    current.forEach(function (value, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "surprise-card";
+      btn.disabled = !enabled;
+      btn.setAttribute("aria-label", labels[i] + ": " + fmt(value) + " voltios" + (enabled ? ". Tocar si crees que este dato cambió" : ""));
+      btn.innerHTML = "<span>" + labels[i] + "</span><strong>" + fmt(value) + "</strong><small>voltios</small>";
+      btn.addEventListener("click", function () { guess(i, btn); });
+      grid.appendChild(btn);
+    });
+  }
+
+  function newRound() {
+    var base = 4.86 + Math.random() * 0.08;
+    original = labels.map(function (_, i) { return Math.round((base + [0.04, 0.01, 0.06, 0.02, 0.05, 0.03][i]) * 100) / 100; });
+    current = original.slice();
+    changedIndex = -1;
+    state = "ready";
+    resultText = "";
+    seal.textContent = "🔒 Sellado";
+    seal.classList.remove("is-broken");
+    hashAfter.textContent = "Todavía coincide";
+    copied.textContent = "";
+    copyBtn.hidden = true;
+    startBtn.disabled = false;
+    startBtn.textContent = "🕵️ Que alguien toque un dato";
+    status.textContent = "Datos sellados. Míralos bien… Cuando estés listo, que alguien toque uno.";
+    render(false);
+    sha256(canonical(original)).then(function (hash) { hashBefore.textContent = shortHash(hash); });
+  }
+
+  function confetti() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var box = document.createElement("div");
+    box.className = "surprise-confetti";
+    var colors = ["#2dd4bf", "#f59e0b", "#a78bfa", "#38bdf8", "#fb7185"];
+    for (var i = 0; i < 42; i++) {
+      var piece = document.createElement("i");
+      piece.style.left = Math.random() * 100 + "%";
+      piece.style.background = colors[i % colors.length];
+      piece.style.animationDelay = (Math.random() * 0.35) + "s";
+      piece.style.transform = "rotate(" + Math.random() * 180 + "deg)";
+      box.appendChild(piece);
+    }
+    grid.parentElement.appendChild(box);
+    window.setTimeout(function () { box.remove(); }, 2200);
+  }
+
+  function guess(index, btn) {
+    if (state !== "guessing") return;
+    state = "revealed";
+    var seconds = Math.max(0.1, (performance.now() - startedAt) / 1000);
+    var cards = grid.querySelectorAll(".surprise-card");
+    cards.forEach(function (card, i) {
+      card.disabled = true;
+      if (i === changedIndex) card.classList.add("is-changed");
+      if (i === index) card.classList.add("is-guessed");
+      if (i === index && i === changedIndex) card.classList.add("is-correct");
+    });
+    seal.textContent = "⚠️ Sello roto";
+    seal.classList.add("is-broken");
+    var before = fmt(original[changedIndex]), after = fmt(current[changedIndex]);
+    if (index === changedIndex) {
+      status.innerHTML = "🎉 <strong>¡Lo cazaste en " + fmt(seconds) + " segundos!</strong> La " + labels[changedIndex] + " pasó de " + before + " a " + after + " V. Aurora Cell lo confirma: la huella ya no coincide.";
+      resultText = "He cazado el dato cambiado en Aurora Cell en " + fmt(seconds) + " segundos: la " + labels[changedIndex] + " pasó de " + before + " a " + after + " V y la huella SHA-256 lo delató. Pruébalo: https://aurora-cell.vercel.app/#sorpresa";
+      confetti();
+    } else {
+      status.innerHTML = "👀 <strong>Casi.</strong> El dato tocado era la " + labels[changedIndex] + ": pasó de " + before + " a " + after + " V. Tú señalaste la " + labels[index] + ", pero Aurora Cell no duda: la huella lo delata.";
+      resultText = "Aurora Cell me ha enseñado cómo caza un dato cambiado: la " + labels[changedIndex] + " pasó de " + before + " a " + after + " V y la huella SHA-256 dejó de coincidir. Pruébalo: https://aurora-cell.vercel.app/#sorpresa";
+    }
+    startBtn.disabled = false;
+    startBtn.textContent = "↻ Otra ronda";
+    copyBtn.hidden = false;
+  }
+
+  startBtn.addEventListener("click", function () {
+    if (state === "revealed") { newRound(); return; }
+    if (state !== "ready") return;
+    state = "changing";
+    startBtn.disabled = true;
+    status.textContent = "🕵️ Alguien está tocando un dato sin avisar…";
+    var cards = grid.querySelectorAll(".surprise-card");
+    cards.forEach(function (card) { card.classList.add("is-shuffling"); });
+    window.setTimeout(function () {
+      changedIndex = Math.floor(Math.random() * current.length);
+      var delta = [0.03, 0.04, 0.05, 0.06][Math.floor(Math.random() * 4)] * (Math.random() < 0.5 ? -1 : 1);
+      current[changedIndex] = Math.round((current[changedIndex] + delta) * 100) / 100;
+      render(true);
+      startedAt = performance.now();
+      state = "guessing";
+      status.innerHTML = "⚠️ <strong>Un dato ha cambiado.</strong> Toca la tarjeta sospechosa. Aurora Cell ya sabe cuál es por la huella… ¿y tú?";
+      sha256(canonical(current)).then(function (hash) { hashAfter.textContent = shortHash(hash); });
+    }, 650);
+  });
+
+  copyBtn.addEventListener("click", function () {
+    function done() { copied.textContent = "Resultado copiado. Pégalo donde quieras compartirlo."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(resultText).then(done).catch(function () { copied.textContent = resultText; });
+    } else {
+      copied.textContent = resultText;
+    }
+  });
+
+  newRound();
+})();

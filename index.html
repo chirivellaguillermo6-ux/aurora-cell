@@ -31,6 +31,7 @@
   </a>
   <nav class="tabs" aria-label="Secciones de la página">
     <a href="#inicio">Inicio</a>
+    <a href="#sorpresa">✨ Sorpresa</a>
     <a href="#tu-camino">Tu camino</a>
     <a href="#video">Vídeo</a>
     <a href="#ada-y-leo">Ada y Leo 🎄</a>
@@ -58,12 +59,13 @@
 <section id="inicio" class="hero">
   <canvas id="hero-canvas" aria-hidden="true"></canvas>
   <div class="hero-inner">
-    <p class="eyebrow"><span class="hero-badge">🎄 Nuevo en Navidad: dos vídeos de Ada y Leo</span> Plataforma local para Windows · Investigación computacional</p>
+    <p class="eyebrow"><span class="hero-badge">✨ Sorpresa de hoy: caza el dato cambiado</span> Plataforma local para Windows · Investigación computacional</p>
     <h1>Que cada resultado pueda <em>recuperarse, repetirse y comprobarse</em>.</h1>
     <p class="lead"><strong>Biblioteca para aprender, laboratorio para practicar e investigar con método, y escuela para empezar desde cero.</strong> Aurora Cell conecta documentos, datos, simulaciones, versiones, revisiones e informes dentro de un mismo proyecto, en tu propio ordenador. Así, otra persona puede reconstruir el contexto y verificar cómo se llegó a cada resultado, sin buscar entre carpetas sueltas.</p>
     <div class="hero-actions">
       <a class="btn btn-primary btn-hero-live js-autorun-live" href="#pruebas-en-vivo">▶ Pruébalo en vivo ahora</a>
-      <a class="btn btn-gallery" href="#galeria">🖼️ Ver la Galería</a>
+      <a class="btn btn-gallery" href="#sorpresa">🕵️ Jugar a la sorpresa</a>
+      <a class="btn btn-ghost" href="#galeria">🖼️ Ver la Galería</a>
       <a class="btn btn-ghost" href="#tu-camino">Elige tu camino</a>
       <a class="btn btn-ghost" href="#demostracion">Demostración A/B</a>
       <a class="btn btn-ghost" href="#piloto">Propuesta de piloto</a>
@@ -72,7 +74,7 @@
     </div>
     <ol class="hero-steps" aria-label="Aurora Cell en menos de un minuto, en tres pasos">
       <li><span>1</span><strong>Toca el botón</strong> Sin instalar nada ni registrarte.</li>
-      <li><span>2</span><strong>Míralo comprobarse</strong> Cuatro pruebas reales con datos sintéticos.</li>
+      <li><span>2</span><strong>Míralo comprobarse</strong> Cinco pruebas reales con datos sintéticos.</li>
       <li><span>3</span><strong>Descarga y opina</strong> Informe con huella y tu opinión sincera.</li>
     </ol>
     <div class="hero-showcase" aria-label="Aurora Cell en imágenes: entra en la galería">
@@ -96,6 +98,49 @@
       <li><strong>Datos sintéticos</strong><span>demostración sin datos de personas</span></li>
     </ul>
     <p class="hero-note">Creado por <strong>Juan Miguel Guillem Chirivella</strong>. Buscamos docencia técnica, laboratorios universitarios y equipos pequeños de I+D que quieran verlo, probarlo con datos sintéticos y darnos su opinión sincera.</p>
+  </div>
+</section>
+
+
+<!-- ============ SORPRESA: CAZA EL DATO CAMBIADO ============ -->
+<section id="sorpresa" class="section section-surprise">
+  <div class="wrap">
+    <div class="surprise-shell">
+      <div class="surprise-copy">
+        <p class="eyebrow">✨ La sorpresa de hoy · 20 segundos</p>
+        <h2>Caza el dato cambiado</h2>
+        <p class="section-lead">Aquí hay seis mediciones sintéticas selladas con su huella SHA-256. Míralas bien. Cuando pulses el botón, <strong>alguien tocará un solo dato sin avisar</strong>. ¿Serás capaz de encontrarlo antes de que Aurora Cell lo delate?</p>
+        <ol class="surprise-steps">
+          <li><span>1</span> Mira los seis datos.</li>
+          <li><span>2</span> Pulsa «Que alguien toque un dato».</li>
+          <li><span>3</span> Toca la tarjeta sospechosa.</li>
+        </ol>
+        <p class="surprise-why"><strong>¿Para qué sirve?</strong> Es la misma idea que protege un informe real: si cambia una sola cifra, la huella deja de coincidir y el cambio queda señalado con números, no escondido.</p>
+      </div>
+
+      <div class="surprise-game" aria-label="Juego interactivo para encontrar el dato cambiado">
+        <div class="surprise-head">
+          <div>
+            <strong>Mediciones de práctica</strong>
+            <span>Datos sintéticos · sin enviar nada</span>
+          </div>
+          <span class="surprise-seal" id="surprise-seal">🔒 Sellado</span>
+        </div>
+        <div class="surprise-grid" id="surprise-grid"></div>
+        <div class="surprise-hash" aria-live="polite">
+          <span>Huella original</span>
+          <code id="surprise-hash-before">Calculando…</code>
+          <span>Huella después</span>
+          <code id="surprise-hash-after">Todavía coincide</code>
+        </div>
+        <p class="surprise-status" id="surprise-status" aria-live="polite">Datos sellados. Cuando estés listo, que alguien toque uno…</p>
+        <div class="surprise-actions">
+          <button class="btn btn-primary btn-surprise" id="surprise-start" type="button">🕵️ Que alguien toque un dato</button>
+          <button class="btn btn-ghost" id="surprise-copy" type="button" hidden>Copiar mi resultado</button>
+        </div>
+        <p class="surprise-copied" id="surprise-copied" aria-live="polite"></p>
+      </div>
+    </div>
   </div>
 </section>
 
