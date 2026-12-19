@@ -1,6 +1,12 @@
 {
- "actualizado": "2026-12-18",
+ "actualizado": "2026-12-19",
  "novedades": [
+  {
+   "fecha": "2026-12-19",
+   "titulo": "¿Y si cambia solo una cosa? La conclusión, puesta a prueba con ±10 %",
+   "descripcion": "Aurora Cell estrena la comprobación de sensibilidad: cada condición del laboratorio se repite cambiando solo su ritmo un 10 % menos y un 10 % más, con todo lo demás igual, y el informe dice si la conclusión aguanta incluso en el peor cruce o si se daría la vuelta. Con los números de hoy (A=0,55/día, B=0,35/día): A con un 10 % menos termina en 9,401 y B con un 10 % más en 8,393, así que A sigue delante por 1,008 y la conclusión no depende de un número exacto. Y la anomalía contraria a lo esperado: el mismo +10 % mueve a A solo +0,147 y a B +0,530, porque A ya está cerca de la capacidad máxima de 10 y se frena contra el tope. La web lo demuestra como sexta prueba en vivo, sin instalar nada. Datos sintéticos, sin promesas médicas. Pruebas: 13 de 13 correctas.",
+   "etiqueta": "Prototipo"
+  },
   {
    "fecha": "2026-12-18",
    "titulo": "✨ Sorpresa: caza el dato cambiado en 20 segundos",

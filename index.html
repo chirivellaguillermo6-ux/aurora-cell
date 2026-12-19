@@ -74,7 +74,7 @@
     </div>
     <ol class="hero-steps" aria-label="Aurora Cell en menos de un minuto, en tres pasos">
       <li><span>1</span><strong>Toca el botón</strong> Sin instalar nada ni registrarte.</li>
-      <li><span>2</span><strong>Míralo comprobarse</strong> Cinco pruebas reales con datos sintéticos.</li>
+      <li><span>2</span><strong>Míralo comprobarse</strong> Seis pruebas reales con datos sintéticos.</li>
       <li><span>3</span><strong>Descarga y opina</strong> Informe con huella y tu opinión sincera.</li>
     </ol>
     <div class="hero-showcase" aria-label="Aurora Cell en imágenes: entra en la galería">
@@ -83,7 +83,7 @@
         <span><strong>Laboratorio A/B</strong> Compara cambiando una sola cosa</span>
       </a>
       <a class="hero-shot js-autorun-live" href="#pruebas-en-vivo">
-        <img src="assets/galeria/pruebas-en-vivo.svg" alt="Pruebas en vivo: cinco comprobaciones con su marca verde" width="900" height="560">
+        <img src="assets/galeria/pruebas-en-vivo.svg" alt="Pruebas en vivo: seis comprobaciones con su marca verde" width="900" height="560">
         <span><strong>Pruebas en vivo</strong> Un toque y se comprueba delante de ti</span>
       </a>
       <a class="hero-shot" href="#biblioteca">
@@ -431,7 +431,7 @@
   <div class="wrap">
     <p class="eyebrow">Pruebas en vivo</p>
     <h2>Míralo comprobarse delante de ti</h2>
-    <p class="section-lead">Pulsa el botón y Aurora Cell ejecutará <strong>cinco comprobaciones reales en tu navegador</strong>, paso a paso, con datos sintéticos: repetibilidad A/B, huella SHA-256, comparación con gráfica, un informe con procedencia generado al momento y el detector de anomalías —lo que salga al contrario de lo esperado se señala con números para estudiarlo—. No son las pruebas del programa completo de escritorio: son el método de Aurora Cell funcionando aquí, sin instalar nada y sin enviar datos.</p>
+    <p class="section-lead">Pulsa el botón y Aurora Cell ejecutará <strong>seis comprobaciones reales en tu navegador</strong>, paso a paso, con datos sintéticos: repetibilidad A/B, huella SHA-256, comparación con gráfica, un informe con procedencia generado al momento, el detector de anomalías —lo que salga al contrario de lo esperado se señala con números para estudiarlo— y la prueba de sensibilidad: ¿y si cambia solo una cosa un 10 %? ¿La conclusión aguanta o se cae? No son las pruebas del programa completo de escritorio: son el método de Aurora Cell funcionando aquí, sin instalar nada y sin enviar datos.</p>
     <div class="live-panel">
       <div class="live-head">
         <button class="btn btn-primary btn-live" id="btn-live-tests" type="button">▶ Ejecutar las pruebas en vivo</button>
@@ -465,6 +465,11 @@
           <p>Lo que sale al contrario de lo esperado es lo que más hay que estudiar. El detector revisa las series A y B buscando bajadas contrarias y cambios de quién va delante, y lo prueba con una bajada plantada a propósito para que veas que la caza, con sus números.</p>
           <p class="live-detail">Todavía no ejecutada.</p>
         </li>
+        <li class="live-test" id="live-test-sensitivity">
+          <div class="live-test-head"><span class="live-badge">6</span><h3>¿Y si cambia solo una cosa?</h3><span class="live-result">En espera</span></div>
+          <p>Una conclusión seria no debe caerse si un número se mueve un poco. Aurora Cell repite el crecimiento sintético A y B cambiando solo el ritmo un 10 % menos y un 10 % más, y comprueba si A sigue delante incluso en el peor cruce. Y ojo a lo contrario a lo esperado: el mismo +10 % no mueve igual a las dos, porque quien ya está cerca del tope se frena contra él.</p>
+          <p class="live-detail">Todavía no ejecutada.</p>
+        </li>
       </ol>
       <p class="live-summary" id="live-summary" aria-live="polite"></p>
       <div class="live-actions">
@@ -491,7 +496,7 @@
       </figure>
       <figure class="gallery-card">
         <img src="assets/galeria/pruebas-en-vivo.svg" alt="Cuatro tarjetas con una marca verde de correcto: repetir, huella SHA-256, comparar A/B e informe" loading="lazy" width="900" height="560">
-        <figcaption><h3>Pruebas en vivo</h3><p>Con un botón, tu navegador ejecuta cinco comprobaciones reales con datos sintéticos: repetir el cálculo y compararlo punto por punto, sellar con huella, comparar A/B con gráfica, generar el informe y cazar anomalías —lo que salga al contrario se señala con números—. Se ve funcionar, no solo se cuenta. <a href="#pruebas-en-vivo">Ejecutarlas ahora</a>.</p></figcaption>
+        <figcaption><h3>Pruebas en vivo</h3><p>Con un botón, tu navegador ejecuta seis comprobaciones reales con datos sintéticos: repetir el cálculo y compararlo punto por punto, sellar con huella, comparar A/B con gráfica, generar el informe, cazar anomalías —lo que salga al contrario se señala con números— y comprobar si la conclusión aguanta cambiando solo un parámetro un 10 %. Se ve funcionar, no solo se cuenta. <a href="#pruebas-en-vivo">Ejecutarlas ahora</a>.</p></figcaption>
       </figure>
       <figure class="gallery-card">
         <img src="assets/galeria/informe-sello.svg" alt="Un informe en papel con un sello dorado que dice SHA-256" loading="lazy" width="900" height="560">

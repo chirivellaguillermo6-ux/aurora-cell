@@ -178,6 +178,43 @@ def summarize_growth(capacity, points):
     }
 
 
+def sensitivity_check_growth(initial_value, growth_rate, capacity,
+                             duration_days, variation=0.10):
+    """¿Y si cambia solo una cosa? Repite el crecimiento variando solo el
+    ritmo un ±10 % (o el porcentaje pedido) y dejando todo lo demás igual.
+
+    Sirve para saber si una conclusión aguanta un cambio pequeño de un
+    parámetro o si se cae en cuanto algo se mueve: si el resultado apenas
+    cambia, la conclusión es firme; si cambia mucho, hay que estudiar ese
+    parámetro antes de concluir. También enseña lo contrario a lo que uno
+    espera: el mismo +10 % no mueve igual a quien ya está cerca de la
+    capacidad máxima (se frena contra el tope) que a quien aún va lejos.
+    """
+    if not 0 < variation < 1:
+        raise ValueError("La variación debe estar entre 0 y 1 (por ejemplo 0.10)")
+    finals = {}
+    for name, factor in (("menos", 1 - variation), ("base", 1.0),
+                         ("mas", 1 + variation)):
+        points = simulate_growth(
+            initial_value, growth_rate * factor, capacity, duration_days
+        )
+        finals[name] = points[-1]["value"]
+    return {
+        "variation_percent": round(100 * variation, 2),
+        "rate_menos": round(growth_rate * (1 - variation), 6),
+        "rate_base": growth_rate,
+        "rate_mas": round(growth_rate * (1 + variation), 6),
+        "final_menos": finals["menos"],
+        "final_base": finals["base"],
+        "final_mas": finals["mas"],
+        "delta_menos": round(finals["base"] - finals["menos"], 6),
+        "delta_mas": round(finals["mas"] - finals["base"], 6),
+        "percent_mas": round(
+            100 * (finals["mas"] - finals["base"]) / finals["base"], 2
+        ) if finals["base"] else 0,
+    }
+
+
 def find_anomalies(series, expected_leader=None, expected_reason=""):
     """Señala lo que sale al contrario de lo esperado, con números.
 
@@ -570,7 +607,70 @@ def build_report(db, project_id):
             "",
             "Unidades relativas inventadas para practicar el método; "
             "no describen tejido ni pacientes reales.",
+            "",
+            "## ¿Y si cambia solo una cosa? (sensibilidad ±10 %)",
+            "",
+            "Cada condición se repite cambiando solo su ritmo un 10 % "
+            "menos y un 10 % más, con todo lo demás igual. Así se ve si "
+            "la conclusión aguanta un cambio pequeño o si depende de un "
+            "número exacto:",
+            "",
+            "| Condición | Ritmo −10 % | Final −10 % | Final base | "
+            "Final +10 % | Cuánto se mueve al subir |",
+            "| --- | ---: | ---: | ---: | ---: | ---: |",
         ]
+        sensitivity = {}
+        for sim in growth:
+            check = sensitivity_check_growth(
+                sim["initial_value"], sim["growth_rate"], sim["capacity"],
+                sim["duration_days"],
+            )
+            sensitivity[sim["label"]] = check
+            lines.append(
+                f"| {sim['label']} | {check['rate_menos']} | "
+                f"{check['final_menos']} | {check['final_base']} | "
+                f"{check['final_mas']} | +{check['delta_mas']} "
+                f"({check['percent_mas']} %) |"
+            )
+        if len(growth) >= 2:
+            labels = [sim["label"] for sim in growth[:2]]
+            leader = max(labels, key=lambda l: sensitivity[l]["final_base"])
+            other = labels[1] if leader == labels[0] else labels[0]
+            worst_leader = sensitivity[leader]["final_menos"]
+            best_other = sensitivity[other]["final_mas"]
+            if worst_leader > best_other:
+                lines += [
+                    "",
+                    f"- La conclusión aguanta: incluso en el peor cruce "
+                    f"({leader} con un 10 % menos de ritmo: {worst_leader}; "
+                    f"{other} con un 10 % más: {best_other}), {leader} "
+                    f"sigue delante por {round(worst_leader - best_other, 6)}. "
+                    "No depende de un número exacto.",
+                ]
+            else:
+                lines += [
+                    "",
+                    f"- Ojo: en el peor cruce ({leader} con un 10 % menos: "
+                    f"{worst_leader}; {other} con un 10 % más: {best_other}) "
+                    "la conclusión se daría la vuelta. Antes de concluir, "
+                    "hay que estudiar mejor ese ritmo: ahí está lo que más "
+                    "hay que mirar.",
+                ]
+            moved_less = min(labels, key=lambda l: sensitivity[l]["delta_mas"])
+            moved_more = max(labels, key=lambda l: sensitivity[l]["delta_mas"])
+            if moved_less != moved_more:
+                lines.append(
+                    f"- Lo contrario a lo esperado: el mismo +10 % de ritmo "
+                    f"mueve a {moved_less} solo "
+                    f"+{sensitivity[moved_less]['delta_mas']} "
+                    f"({sensitivity[moved_less]['percent_mas']} %) y a "
+                    f"{moved_more} +{sensitivity[moved_more]['delta_mas']} "
+                    f"({sensitivity[moved_more]['percent_mas']} %). Quien ya "
+                    "está cerca de la capacidad máxima se frena contra el "
+                    "tope: por eso un cambio igual no produce un efecto "
+                    "igual, y conviene mirar en qué punto de la curva está "
+                    "cada condición antes de comparar cambios."
+                )
     # Anomalías a estudiar: lo que salga al contrario de lo esperado se
     # señala con números en el propio informe, para estudiar el porqué
     # antes de concluir (regla de Miguel, 17-12-2026).

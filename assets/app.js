@@ -525,6 +525,18 @@
     });
     return found;
   }
+  function growthFinal(rate) {
+    var initial = 1, capacity = 10, days = 10;
+    return capacity / (1 + ((capacity - initial) / initial) * Math.exp(-rate * days));
+  }
+  function sensitivity() {
+    function check(rate) {
+      return { menos: growthFinal(rate * 0.9), base: growthFinal(rate), mas: growthFinal(rate * 1.1) };
+    }
+    var a = check(0.55), b = check(0.35);
+    return { a: a, b: b, holds: a.menos > b.mas, margin: a.menos - b.mas,
+             deltaA: a.mas - a.base, deltaB: b.mas - b.base };
+  }
   function toCsv(rows) {
     var lines = ["tiempo_s,condicion_a_v,condicion_b_v"];
     rows.forEach(function (r) { lines.push(r.t.toFixed(2) + "," + r.a.toFixed(6) + "," + r.b.toFixed(6)); });
@@ -574,13 +586,13 @@
   runBtn.addEventListener("click", function () {
     runBtn.disabled = true; csvBtn.disabled = true; reportBtn.disabled = true;
     summary.textContent = ""; bar.style.width = "0%";
-    ["live-test-repeat", "live-test-hash", "live-test-compare", "live-test-report", "live-test-anomaly"].forEach(function (id) {
+    ["live-test-repeat", "live-test-hash", "live-test-compare", "live-test-report", "live-test-anomaly", "live-test-sensitivity"].forEach(function (id) {
       setState(id, "", "En espera", "Todavía no ejecutada.");
     });
     drawChart(series(), 0);
     var passed = 0, totalStart = performance.now(), rows = series(), csv = toCsv(rows), hash = "";
 
-    status.textContent = "Ejecutando la prueba 1 de 5: repetibilidad A/B…";
+    status.textContent = "Ejecutando la prueba 1 de 6: repetibilidad A/B…";
     setState("live-test-repeat", "is-running", "Ejecutando…", "Calculando dos veces y comparando punto por punto…");
     wait(650).then(function () {
       var t0 = performance.now(), again = series(), mismatches = 0;
@@ -589,8 +601,8 @@
       if (ok) passed++;
       setState("live-test-repeat", ok ? "is-pass" : "is-fail", ok ? "✓ Pasa" : "✗ No pasa",
         "101 puntos repetidos · " + (ok ? "coincidencia 100 %" : mismatches + " diferencias") + " · " + fmt(ms, 1) + " ms");
-      bar.style.width = "20%";
-      status.textContent = "Ejecutando la prueba 2 de 5: huella SHA-256…";
+      bar.style.width = "17%";
+      status.textContent = "Ejecutando la prueba 2 de 6: huella SHA-256…";
       setState("live-test-hash", "is-running", "Ejecutando…", "Calculando la huella del CSV sintético…");
       return wait(650);
     }).then(function () {
@@ -603,8 +615,8 @@
         setState("live-test-hash", "is-fail", "✗ No pasa", "Tu navegador no permitió calcular SHA-256 aquí.");
       });
     }).then(function () {
-      bar.style.width = "40%";
-      status.textContent = "Ejecutando la prueba 3 de 5: comparación A/B…";
+      bar.style.width = "33%";
+      status.textContent = "Ejecutando la prueba 3 de 6: comparación A/B…";
       setState("live-test-compare", "is-running", "Ejecutando…", "Dibujando las curvas A y B…");
       var step = 0;
       return new Promise(function (resolve) {
@@ -619,8 +631,8 @@
       if (ok) passed++;
       setState("live-test-compare", ok ? "is-pass" : "is-fail", ok ? "✓ Pasa" : "✗ No pasa",
         "A final " + fmt(last.a, 3) + " V · B final " + fmt(last.b, 3) + " V · diferencia " + fmt(diff, 3) + " V");
-      bar.style.width = "60%";
-      status.textContent = "Ejecutando la prueba 4 de 5: informe con procedencia…";
+      bar.style.width = "50%";
+      status.textContent = "Ejecutando la prueba 4 de 6: informe con procedencia…";
       setState("live-test-report", "is-running", "Ejecutando…", "Generando el informe al momento…");
       return wait(650);
     }).then(function () {
@@ -636,14 +648,15 @@
         "## Procedencia", "- Repetibilidad: cálculo repetido y comparado punto por punto en el navegador.",
         "- Huella SHA-256 del CSV: " + (hash || "no calculada"),
         "- Anomalías a estudiar: ninguna en la serie normal; lo que salga al contrario de lo esperado se señalaría aquí con sus números.",
+        "- Sensibilidad ±10 % (crecimiento sintético, cambiando solo el ritmo): A final " + fmt(sensitivity().a.menos, 3) + " / " + fmt(sensitivity().a.base, 3) + " / " + fmt(sensitivity().a.mas, 3) + " y B final " + fmt(sensitivity().b.menos, 3) + " / " + fmt(sensitivity().b.base, 3) + " / " + fmt(sensitivity().b.mas, 3) + "; A sigue delante incluso en el peor cruce, por " + fmt(sensitivity().margin, 3) + ".",
         "- Creado por Juan Miguel Guillem Chirivella. Datos sintéticos; sin datos de personas.", ""
       ].join("\n");
       var ok = lastReport.indexOf("Procedencia") > -1 && hash.length === 64;
       if (ok) passed++;
       setState("live-test-report", ok ? "is-pass" : "is-fail", ok ? "✓ Pasa" : "✗ No pasa",
         "Informe generado con pregunta, parámetros, resultados y huella · " + fmt(performance.now() - t0, 1) + " ms");
-      bar.style.width = "80%";
-      status.textContent = "Ejecutando la prueba 5 de 5: anomalías a estudiar…";
+      bar.style.width = "67%";
+      status.textContent = "Ejecutando la prueba 5 de 6: anomalías a estudiar…";
       setState("live-test-anomaly", "is-running", "Ejecutando…", "Buscando bajadas contrarias y cambios de quién va delante…");
       return wait(650);
     }).then(function () {
@@ -655,9 +668,18 @@
       if (ok) passed++;
       setState("live-test-anomaly", ok ? "is-pass" : "is-fail", ok ? "✓ Pasa" : "✗ No pasa",
         "Serie normal: " + normal.length + " anomalías · bajada plantada a propósito en A (de " + fmt(before, 3) + " V a 4,000 V en t=2,50 s): detectada " + caught.length + " de 1, con sus números · " + fmt(performance.now() - t0, 1) + " ms");
+      bar.style.width = "83%";
+      status.textContent = "Ejecutando la prueba 6 de 6: ¿y si cambia solo una cosa?…";
+      setState("live-test-sensitivity", "is-running", "Ejecutando…", "Repitiendo A y B con el ritmo un 10 % menos y un 10 % más…");
+      return wait(650);
+    }).then(function () {
+      var t0 = performance.now(), s = sensitivity(), ok = s.holds && s.deltaA < s.deltaB;
+      if (ok) passed++;
+      setState("live-test-sensitivity", ok ? "is-pass" : "is-fail", ok ? "✓ Pasa" : "✗ No pasa",
+        "A final: " + fmt(s.a.menos, 3) + " (−10 %) · " + fmt(s.a.base, 3) + " (base) · " + fmt(s.a.mas, 3) + " (+10 %). B final: " + fmt(s.b.menos, 3) + " · " + fmt(s.b.base, 3) + " · " + fmt(s.b.mas, 3) + ". Peor cruce: A con −10 % (" + fmt(s.a.menos, 3) + ") sigue delante de B con +10 % (" + fmt(s.b.mas, 3) + ") por " + fmt(s.margin, 3) + ": la conclusión aguanta. Y lo contrario a lo esperado: el mismo +10 % mueve a A solo +" + fmt(s.deltaA, 3) + " y a B +" + fmt(s.deltaB, 3) + ", porque A ya está cerca del tope de 10 y se frena contra él · " + fmt(performance.now() - t0, 1) + " ms");
       bar.style.width = "100%";
       status.textContent = "Pruebas terminadas.";
-      summary.textContent = passed + " de 5 pruebas en vivo superadas en " + fmt((performance.now() - totalStart) / 1000, 1) + " segundos, delante de ti y sin enviar ningún dato.";
+      summary.textContent = passed + " de 6 pruebas en vivo superadas en " + fmt((performance.now() - totalStart) / 1000, 1) + " segundos, delante de ti y sin enviar ningún dato.";
       csvBtn.disabled = false; reportBtn.disabled = false; runBtn.disabled = false;
       runBtn.textContent = "▶ Repetir las pruebas en vivo";
     });

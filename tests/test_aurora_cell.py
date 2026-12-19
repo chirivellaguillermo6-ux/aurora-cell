@@ -397,5 +397,27 @@ class AuroraCellTest(unittest.TestCase):
             db.close()
 
 
+    def test_sensitivity_check_shows_if_conclusion_holds(self):
+        check_a = aurora_cell.sensitivity_check_growth(1.0, 0.55, 10.0, 10.0)
+        check_b = aurora_cell.sensitivity_check_growth(1.0, 0.35, 10.0, 10.0)
+        self.assertAlmostEqual(check_a["final_base"], 9.645239, places=6)
+        self.assertAlmostEqual(check_a["final_menos"], 9.400699, places=6)
+        self.assertAlmostEqual(check_a["final_mas"], 9.792202, places=6)
+        # Lo contrario a lo esperado: el mismo +10 % mueve menos a A,
+        # que ya está cerca de la capacidad máxima, que a B.
+        self.assertLess(check_a["delta_mas"], check_b["delta_mas"])
+        # La conclusión A delante aguanta el peor cruce ±10 %.
+        self.assertGreater(check_a["final_menos"], check_b["final_mas"])
+        with self.assertRaises(ValueError):
+            aurora_cell.sensitivity_check_growth(1.0, 0.55, 10.0, 10.0, 1.5)
+        with tempfile.TemporaryDirectory() as tmp:
+            db = aurora_cell.connect(Path(tmp) / "test.sqlite3")
+            result = aurora_cell.run_lab_scenario(db, "placenta")
+            self.assertIn("## ¿Y si cambia solo una cosa?", result["report"])
+            self.assertIn("La conclusión aguanta", result["report"])
+            self.assertIn("Lo contrario a lo esperado", result["report"])
+            db.close()
+
+
 if __name__ == "__main__":
     unittest.main()
