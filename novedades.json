@@ -1,6 +1,12 @@
 {
- "actualizado": "2026-12-19",
+ "actualizado": "2026-12-22",
  "novedades": [
+  {
+   "fecha": "2026-12-22",
+   "titulo": "Mejor explicación para Google y para compartir la página",
+   "descripcion": "Aurora Cell mejora su título y su descripción para buscadores y redes: ahora se entiende en una frase que es biblioteca, laboratorio y escuela de investigación computacional ordenada y comprobable, para docencia técnica, laboratorios universitarios, equipos pequeños de I+D y curiosos que empiezan desde cero. La dirección corta de Vercel queda como dirección principal para Google, con mapa del sitio para que el buscador encuentre la página. Esto ayuda a que Google la entienda mejor, sin garantizar una posición ni un número de visitas.",
+   "etiqueta": "Web"
+  },
   {
    "fecha": "2026-12-19",
    "titulo": "¿Y si cambia solo una cosa? La conclusión, puesta a prueba con ±10 %",
