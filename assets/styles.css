@@ -422,3 +422,27 @@ p{margin:0 0 1em}
 @media (max-width:900px){.surprise-shell{grid-template-columns:1fr}.surprise-game{padding:1.15rem}}
 @media (max-width:560px){.surprise-grid{grid-template-columns:repeat(2,1fr)}.surprise-head{align-items:flex-start}.surprise-actions .btn{flex:1 1 100%;text-align:center}.surprise-hash{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.surprise-card,.surprise-confetti i{animation:none;transition:none}}
+
+
+/* El reto Aurora: camino guiado de 3 minutos (23-12-2026) */
+.section-reto{position:relative;overflow:hidden;background:radial-gradient(900px 520px at 8% 0%,rgba(45,212,191,.34),transparent 62%),radial-gradient(850px 500px at 95% 105%,rgba(245,158,11,.32),transparent 62%),linear-gradient(165deg,#082a2a,#071018 74%)}
+.reto-shell{display:grid;grid-template-columns:minmax(0,.92fr) minmax(340px,1.08fr);gap:2.2rem;align-items:center}
+.reto-copy h2{color:#fff;font-size:clamp(2.2rem,5vw,3.7rem)}
+.reto-progress{list-style:none;display:grid;gap:.75rem;margin:1.5rem 0;padding:0}
+.reto-progress li{display:flex;align-items:center;gap:.8rem;background:rgba(18,52,74,.72);border:2px solid var(--line);border-radius:16px;padding:.8rem 1rem;color:var(--muted);opacity:.72}
+.reto-progress li span{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#334155;color:#fff;font-weight:900}
+.reto-progress strong{color:#fff}
+.reto-progress small{margin-left:auto;text-align:right}
+.reto-progress li.is-current{opacity:1;border-color:var(--amber);box-shadow:0 0 0 4px rgba(245,158,11,.18)}
+.reto-progress li.is-current span{background:var(--amber);color:#1a1205}
+.reto-progress li.is-done{opacity:1;border-color:var(--teal)}
+.reto-progress li.is-done span{background:var(--teal);color:#04211c}
+.reto-why{color:var(--muted);background:rgba(7,16,24,.55);border-left:5px solid var(--teal);border-radius:0 14px 14px 0;padding:1rem 1.1rem}
+.reto-why strong{color:#fff}
+.reto-game{background:linear-gradient(170deg,rgba(18,52,74,.97),rgba(12,36,54,.97));border:3px solid rgba(45,212,191,.9);border-radius:26px;padding:1.5rem;box-shadow:0 30px 72px rgba(0,0,0,.5)}
+.reto-report{background:rgba(34,197,94,.14);border:2px solid #22c55e;border-radius:16px;padding:1rem 1.1rem;margin:0 0 1rem;color:var(--ink)}
+.reto-report h3{color:#fff;margin-bottom:.4rem}
+.reto-report p{margin:.35rem 0}
+.reto-next{color:var(--muted)}
+@media (max-width:900px){.reto-shell{grid-template-columns:1fr}.reto-game{padding:1.15rem}}
+@media (max-width:560px){.reto-progress small{display:none}.reto-game .surprise-actions .btn{flex:1 1 100%;text-align:center}}

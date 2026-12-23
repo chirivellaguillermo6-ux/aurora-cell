@@ -39,6 +39,7 @@
   </a>
   <nav class="tabs" aria-label="Secciones de la página">
     <a href="#inicio">Inicio</a>
+    <a href="#reto">⏱️ Reto Aurora</a>
     <a href="#sorpresa">✨ Sorpresa</a>
     <a href="#tu-camino">Tu camino</a>
     <a href="#video">Vídeo</a>
@@ -67,11 +68,12 @@
 <section id="inicio" class="hero">
   <canvas id="hero-canvas" aria-hidden="true"></canvas>
   <div class="hero-inner">
-    <p class="eyebrow"><span class="hero-badge">✨ Sorpresa de hoy: caza el dato cambiado</span> Plataforma local para Windows · Investigación computacional</p>
+    <p class="eyebrow"><span class="hero-badge">⏱️ Nuevo: El reto Aurora en 3 minutos</span> Plataforma local para Windows · Investigación computacional</p>
     <h1>Que cada resultado pueda <em>recuperarse, repetirse y comprobarse</em>.</h1>
     <p class="lead"><strong>Biblioteca para aprender, laboratorio para practicar e investigar con método, y escuela para empezar desde cero.</strong> Aurora Cell conecta documentos, datos, simulaciones, versiones, revisiones e informes dentro de un mismo proyecto, en tu propio ordenador. Así, otra persona puede reconstruir el contexto y verificar cómo se llegó a cada resultado, sin buscar entre carpetas sueltas.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary btn-hero-live js-autorun-live" href="#pruebas-en-vivo">▶ Pruébalo en vivo ahora</a>
+      <a class="btn btn-primary btn-hero-live" href="#reto">⏱️ Haz El reto Aurora</a>
+      <a class="btn btn-ghost js-autorun-live" href="#pruebas-en-vivo">▶ Pruebas en vivo</a>
       <a class="btn btn-gallery" href="#sorpresa">🕵️ Jugar a la sorpresa</a>
       <a class="btn btn-ghost" href="#galeria">🖼️ Ver la Galería</a>
       <a class="btn btn-ghost" href="#tu-camino">Elige tu camino</a>
@@ -147,6 +149,49 @@
           <button class="btn btn-ghost" id="surprise-copy" type="button" hidden>Copiar mi resultado</button>
         </div>
         <p class="surprise-copied" id="surprise-copied" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ EL RETO AURORA ============ -->
+<section id="reto" class="section section-reto" aria-labelledby="reto-title">
+  <div class="wrap">
+    <div class="reto-shell">
+      <div class="reto-copy">
+        <p class="eyebrow">⏱️ Empieza aquí · unos 3 minutos · sin registrarte</p>
+        <h2 id="reto-title">El reto Aurora</h2>
+        <p class="section-lead">En tres pasos vas a ver qué hace Aurora Cell: <strong>sellar unos datos, cazar si alguien cambia uno y guardar un informe que lo demuestra</strong>. Son datos sintéticos de práctica y todo ocurre en tu navegador, sin enviar nada.</p>
+        <ol class="reto-progress" aria-label="Progreso del reto">
+          <li class="is-current" data-reto-step="1"><span>1</span><strong>Mira y sella</strong><small>Seis datos con su huella</small></li>
+          <li data-reto-step="2"><span>2</span><strong>Caza el cambio</strong><small>Toca el dato sospechoso</small></li>
+          <li data-reto-step="3"><span>3</span><strong>Comprueba el informe</strong><small>Qué cambió y por qué se sabe</small></li>
+        </ol>
+        <p class="reto-why"><strong>La idea en una frase:</strong> si un resultado importa, Aurora Cell ayuda a recuperar qué datos se usaron, repetir la comprobación y demostrar si algo cambió por el camino.</p>
+      </div>
+      <div class="reto-game" aria-label="Reto interactivo de Aurora Cell">
+        <div class="surprise-head">
+          <div><strong>Datos de práctica</strong><span>Datos sintéticos · sin datos personales</span></div>
+          <span class="surprise-seal" id="reto-seal">🔒 Sellado</span>
+        </div>
+        <div class="surprise-grid" id="reto-grid"></div>
+        <div class="surprise-hash" aria-live="polite">
+          <span>Huella al sellar</span><code id="reto-hash-before">Calculando…</code>
+          <span>Huella al comprobar</span><code id="reto-hash-after">Todavía coincide</code>
+        </div>
+        <p class="surprise-status" id="reto-status" aria-live="polite">Paso 1: mira los seis datos. Cuando estés listo, pulsa el botón y alguien tocará uno sin avisar.</p>
+        <div class="reto-report" id="reto-report" hidden>
+          <h3>✅ Informe del reto</h3>
+          <p id="reto-report-text"></p>
+          <p class="reto-next">Ya has visto lo esencial: sellar, detectar el cambio y explicarlo con números. El siguiente paso, si quieres, es ver las seis pruebas en vivo o elegir tu camino.</p>
+        </div>
+        <div class="surprise-actions">
+          <button class="btn btn-primary btn-surprise" id="reto-start" type="button">Paso 2: que alguien toque un dato</button>
+          <button class="btn btn-ghost" id="reto-download" type="button" hidden>Descargar mi informe</button>
+          <a class="btn btn-ghost" href="#pruebas-en-vivo">Ver las pruebas en vivo</a>
+        </div>
+        <p class="surprise-copied" id="reto-copied" aria-live="polite"></p>
       </div>
     </div>
   </div>

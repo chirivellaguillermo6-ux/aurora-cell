@@ -1,6 +1,12 @@
 {
- "actualizado": "2026-12-22",
+ "actualizado": "2026-12-23",
  "novedades": [
+  {
+   "fecha": "2026-12-23",
+   "titulo": "⏱️ El reto Aurora: entiende Aurora Cell en 3 minutos",
+   "descripcion": "La página estrena «El reto Aurora», un camino guiado en tres pasos visible desde el inicio: mirar y sellar seis datos sintéticos con su huella, cazar el dato que alguien cambia sin avisar y comprobar un informe descargable que explica qué cambió y por qué la huella lo demuestra. Sin registrarse, sin enviar datos y pensado primero para el móvil. Datos sintéticos, sin promesas médicas.",
+   "etiqueta": "Web"
+  },
   {
    "fecha": "2026-12-22",
    "titulo": "Mejor explicación para Google y para compartir la página",

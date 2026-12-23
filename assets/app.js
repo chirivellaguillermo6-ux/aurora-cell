@@ -949,3 +949,101 @@
 
   newRound();
 })();
+
+
+/* ---------- El reto Aurora: 3 pasos guiados ---------- */
+(function () {
+  var grid = document.getElementById("reto-grid");
+  var startBtn = document.getElementById("reto-start");
+  var downloadBtn = document.getElementById("reto-download");
+  var status = document.getElementById("reto-status");
+  var seal = document.getElementById("reto-seal");
+  var hashBefore = document.getElementById("reto-hash-before");
+  var hashAfter = document.getElementById("reto-hash-after");
+  var report = document.getElementById("reto-report");
+  var reportText = document.getElementById("reto-report-text");
+  var copied = document.getElementById("reto-copied");
+  if (!grid || !startBtn || !status) return;
+  var labels = ["Dato 1","Dato 2","Dato 3","Dato 4","Dato 5","Dato 6"];
+  var original = [], current = [], changedIndex = -1, state = "ready", reportBody = "", hashOriginal = "", hashCurrent = "";
+  function fmt(n){ return n.toFixed(2).replace(".", ","); }
+  function canonical(v){ return labels.map(function(l,i){ return l+"="+v[i].toFixed(2)+" V"; }).join("\n"); }
+  function sha256(text){
+    if (!window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.resolve(null);
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0"+b.toString(16)).slice(-2); }).join("");
+    }).catch(function(){ return null; });
+  }
+  function shortHash(h){ return h ? h.slice(0,18)+"…" : "no disponible en este navegador"; }
+  function setStep(n){
+    document.querySelectorAll("[data-reto-step]").forEach(function(li){
+      var step = Number(li.getAttribute("data-reto-step"));
+      li.classList.toggle("is-current", step === n);
+      li.classList.toggle("is-done", step < n);
+    });
+  }
+  function render(enabled){
+    grid.innerHTML = "";
+    current.forEach(function(value,i){
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "surprise-card"; btn.disabled = !enabled;
+      btn.setAttribute("aria-label", labels[i]+": "+fmt(value)+" voltios"+(enabled ? ". Tocar si crees que este dato cambió" : ""));
+      btn.innerHTML = "<span>"+labels[i]+"</span><strong>"+fmt(value)+"</strong><small>voltios</small>";
+      btn.addEventListener("click", function(){ guess(i); });
+      grid.appendChild(btn);
+    });
+  }
+  function newRound(){
+    var base = 3.82 + Math.random()*0.08;
+    original = labels.map(function(_,i){ return Math.round((base+[0.05,0.02,0.07,0.03,0.06,0.04][i])*100)/100; });
+    current = original.slice(); changedIndex = -1; state = "ready"; reportBody = "";
+    seal.textContent = "🔒 Sellado"; seal.classList.remove("is-broken");
+    hashAfter.textContent = "Todavía coincide"; report.hidden = true; downloadBtn.hidden = true; copied.textContent = "";
+    startBtn.disabled = false; startBtn.textContent = "Paso 2: que alguien toque un dato";
+    status.textContent = "Paso 1: mira los seis datos. Cuando estés listo, pulsa el botón y alguien tocará uno sin avisar.";
+    setStep(1); render(false);
+    sha256(canonical(original)).then(function(h){ hashOriginal = h || ""; hashBefore.textContent = shortHash(h); });
+  }
+  function guess(index){
+    if (state !== "guessing") return;
+    state = "revealed"; setStep(3);
+    grid.querySelectorAll(".surprise-card").forEach(function(card,i){
+      card.disabled = true;
+      if (i === changedIndex) card.classList.add("is-changed");
+      if (i === index) card.classList.add("is-guessed");
+      if (i === index && i === changedIndex) card.classList.add("is-correct");
+    });
+    seal.textContent = "⚠️ Cambio detectado"; seal.classList.add("is-broken");
+    var before = fmt(original[changedIndex]), after = fmt(current[changedIndex]);
+    var acierto = index === changedIndex;
+    status.innerHTML = acierto ? "🎉 <strong>¡Lo cazaste!</strong> Ahora mira el informe: Aurora Cell confirma el cambio con la huella." : "👀 <strong>Casi.</strong> No pasa nada: el informe señala el dato cambiado con números.";
+    reportText.textContent = "El "+labels[changedIndex].toLowerCase()+" cambió de "+before+" V a "+after+" V. La huella de después ya no coincide con la huella al sellar, así que el cambio queda demostrado, no escondido.";
+    reportBody = "EL RETO AURORA — INFORME DE PRÁCTICA\n\nDatos sintéticos, sin datos personales.\nDato cambiado: "+labels[changedIndex]+" ("+before+" V -> "+after+" V).\nHuella SHA-256 al sellar: "+(hashOriginal || "no disponible")+"\nHuella SHA-256 al comprobar: "+(hashCurrent || "no disponible")+"\nConclusión: las huellas no coinciden; el cambio queda detectado y explicado.\n\nAurora Cell — https://aurora-cell.vercel.app/#reto\nCreado por Juan Miguel Guillem Chirivella.\n";
+    report.hidden = false; downloadBtn.hidden = false;
+    startBtn.disabled = false; startBtn.textContent = "↻ Repetir el reto";
+  }
+  startBtn.addEventListener("click", function(){
+    if (state === "revealed") { newRound(); return; }
+    if (state !== "ready") return;
+    state = "changing"; setStep(2); startBtn.disabled = true;
+    status.textContent = "Alguien está tocando un dato sin avisar…";
+    grid.querySelectorAll(".surprise-card").forEach(function(card){ card.classList.add("is-shuffling"); });
+    window.setTimeout(function(){
+      changedIndex = Math.floor(Math.random()*current.length);
+      var delta = [0.04,0.05,0.06,0.07][Math.floor(Math.random()*4)] * (Math.random()<0.5 ? -1 : 1);
+      current[changedIndex] = Math.round((current[changedIndex]+delta)*100)/100;
+      render(true); state = "guessing";
+      status.innerHTML = "Paso 2: <strong>un dato ha cambiado.</strong> Toca la tarjeta que creas sospechosa.";
+      sha256(canonical(current)).then(function(h){ hashCurrent = h || ""; hashAfter.textContent = shortHash(h); });
+    }, 650);
+  });
+  downloadBtn.addEventListener("click", function(){
+    var blob = new Blob([reportBody], {type:"text/plain;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "informe-reto-aurora.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    window.setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    copied.textContent = "Informe descargado en tu dispositivo.";
+  });
+  newRound();
+})();
