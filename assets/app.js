@@ -951,7 +951,7 @@
 })();
 
 
-/* ---------- El reto Aurora: 3 pasos guiados ---------- */
+/* ---------- El reto Aurora: dos niveles, sencillo y con experiencia ---------- */
 (function () {
   var grid = document.getElementById("reto-grid");
   var startBtn = document.getElementById("reto-start");
@@ -964,8 +964,54 @@
   var reportText = document.getElementById("reto-report-text");
   var copied = document.getElementById("reto-copied");
   if (!grid || !startBtn || !status) return;
-  var labels = ["Dato 1","Dato 2","Dato 3","Dato 4","Dato 5","Dato 6"];
-  var original = [], current = [], changedIndex = -1, state = "ready", reportBody = "", hashOriginal = "", hashCurrent = "";
+
+  function el(id){ return document.getElementById(id); }
+  var lead = el("reto-lead"), help = el("reto-level-help"), why = el("reto-why");
+  var dataTitle = el("reto-data-title"), dataNote = el("reto-data-note");
+  var hashBeforeLabel = el("reto-hash-before-label"), hashAfterLabel = el("reto-hash-after-label");
+  var reportTitle = el("reto-report-title"), next = el("reto-next"), tech = el("reto-tech"), nextLink = el("reto-next-link");
+  var levelBtns = Array.prototype.slice.call(document.querySelectorAll("[data-reto-level]"));
+
+  var labels = ["Número 1","Número 2","Número 3","Número 4","Número 5","Número 6"];
+  var level = "facil";
+  var original = [], current = [], changedIndex = -1, state = "ready";
+  var reportBody = "", hashOriginal = "", hashCurrent = "", lastDelta = 0;
+
+  var copy = {
+    facil: {
+      lead: "Imagina que guardas seis números en un sobre cerrado. Si alguien cambia uno sin avisar, Aurora Cell puede darse cuenta. <strong>Tú solo tienes que tocar y mirar qué pasa.</strong> Son números inventados para practicar y no se envía nada.",
+      help: "<strong>No necesitas saber de ordenadores.</strong> Te decimos en cada paso qué tocar. Si fallas, no pasa nada: la respuesta te enseña cuál era.",
+      steps: [["Mira los números","Están guardados como en un sobre"],["Busca el cambiado","Toca la tarjeta que creas"],["Mira la respuesta","Te decimos qué número cambió"]],
+      why: "<strong>¿Para qué sirve esto?</strong> Si un trabajo importante usa unos números, Aurora Cell ayuda a comprobar después que nadie los cambió por el camino.",
+      dataTitle: "Seis números inventados", dataNote: "Solo para practicar · no son tuyos",
+      hashBefore: "Código al guardar", hashAfter: "Código al comprobar", same: "Todavía es el mismo",
+      sealReady: "🔒 Guardado", sealBroken: "⚠️ Algo cambió",
+      start: "Empezar: cambia un número sin decirme cuál", repeat: "↻ Jugar otra vez",
+      ready: "Paso 1 de 3: mira los seis números. Después toca el botón grande y uno cambiará sin decirte cuál.",
+      changing: "Espera un momento… un número está cambiando sin avisar.",
+      guessing: "Paso 2 de 3: <strong>un número ya cambió.</strong> Toca la tarjeta que creas que es. Si fallas, no pasa nada.",
+      reportTitle: "✅ Respuesta del reto", download: "Guardar mi respuesta",
+      next: "Ya lo has visto: si un número cambia, su código también cambia y Aurora Cell se da cuenta. Puedes jugar otra vez o seguir mirando la página a tu ritmo.",
+      nextLink: "Seguir mirando pruebas", nextHref: "#pruebas-en-vivo"
+    },
+    experto: {
+      lead: "Seis mediciones sintéticas quedan registradas con un código de control SHA-256. Después se altera una sola, con un cambio pequeño, y tienes que localizarla antes de ver el informe. <strong>La pregunta no es solo acertar: es qué demuestra y qué no demuestra la huella.</strong>",
+      help: "<strong>Nivel con experiencia:</strong> el cambio será de solo 0,01 a 0,03 voltios. Al final verás la diferencia, el porcentaje y los límites de usar una huella para detectar cambios.",
+      steps: [["Registra y sella","Seis valores y huella SHA-256"],["Localiza la alteración","Cambio pequeño, sin pista visual"],["Audita el informe","Diferencia, huellas y límites"]],
+      why: "<strong>La idea de fondo:</strong> recuperar qué datos entraron, repetir la comprobación y demostrar si el contenido sigue siendo el mismo. Detectar no es lo mismo que saber quién cambió algo.",
+      dataTitle: "Mediciones sintéticas", dataNote: "Datos de práctica · sin datos personales",
+      hashBefore: "Huella SHA-256 original", hashAfter: "Huella SHA-256 actual", same: "Aún coincide",
+      sealReady: "🔒 Sellado", sealBroken: "⚠️ Huella distinta",
+      start: "Alterar una medición sin revelar cuál", repeat: "↻ Repetir con otro cambio",
+      ready: "Paso 1 de 3: revisa los seis valores y la huella original. Cuando quieras, altera una medición.",
+      changing: "Alterando una medición…",
+      guessing: "Paso 2 de 3: <strong>una medición cambió entre 0,01 y 0,03 V.</strong> Selecciona la que creas alterada.",
+      reportTitle: "✅ Informe de comprobación", download: "Descargar informe técnico",
+      next: "¿Te quedas con ganas de sacarle más? Sigue con las seis pruebas en vivo: repetición, comparación A/B, anomalías y sensibilidad ±10 %. Si encaja con tu laboratorio o tu clase, mira después cómo sería un piloto acotado, sin promesas cerradas.",
+      nextLink: "Ver las seis pruebas en vivo", nextHref: "#pruebas-en-vivo"
+    }
+  };
+
   function fmt(n){ return n.toFixed(2).replace(".", ","); }
   function canonical(v){ return labels.map(function(l,i){ return l+"="+v[i].toFixed(2)+" V"; }).join("\n"); }
   function sha256(text){
@@ -974,7 +1020,10 @@
       return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0"+b.toString(16)).slice(-2); }).join("");
     }).catch(function(){ return null; });
   }
-  function shortHash(h){ return h ? h.slice(0,18)+"…" : "no disponible en este navegador"; }
+  function shortHash(h){
+    if (!h) return "no disponible en este navegador";
+    return level === "experto" ? h.slice(0,24)+"…" : h.slice(0,10)+"…";
+  }
   function setStep(n){
     document.querySelectorAll("[data-reto-step]").forEach(function(li){
       var step = Number(li.getAttribute("data-reto-step"));
@@ -982,30 +1031,57 @@
       li.classList.toggle("is-done", step < n);
     });
   }
+  function applyCopy(){
+    var c = copy[level];
+    if (lead) lead.innerHTML = c.lead;
+    if (help) help.innerHTML = c.help;
+    if (why) why.innerHTML = c.why;
+    c.steps.forEach(function(step,i){
+      var t = el("reto-step"+(i+1)+"-title"), s = el("reto-step"+(i+1)+"-small");
+      if (t) t.textContent = step[0];
+      if (s) s.textContent = step[1];
+    });
+    if (dataTitle) dataTitle.textContent = c.dataTitle;
+    if (dataNote) dataNote.textContent = c.dataNote;
+    if (hashBeforeLabel) hashBeforeLabel.textContent = c.hashBefore;
+    if (hashAfterLabel) hashAfterLabel.textContent = c.hashAfter;
+    if (reportTitle) reportTitle.textContent = c.reportTitle;
+    if (next) next.textContent = c.next;
+    if (tech) tech.hidden = level !== "experto";
+    if (nextLink) { nextLink.textContent = c.nextLink; nextLink.setAttribute("href", c.nextHref); }
+    downloadBtn.textContent = c.download;
+    levelBtns.forEach(function(btn){
+      var active = btn.getAttribute("data-reto-level") === level;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
   function render(enabled){
     grid.innerHTML = "";
     current.forEach(function(value,i){
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = "surprise-card"; btn.disabled = !enabled;
-      btn.setAttribute("aria-label", labels[i]+": "+fmt(value)+" voltios"+(enabled ? ". Tocar si crees que este dato cambió" : ""));
-      btn.innerHTML = "<span>"+labels[i]+"</span><strong>"+fmt(value)+"</strong><small>voltios</small>";
+      btn.setAttribute("aria-label", labels[i]+": "+fmt(value)+(level === "facil" ? "" : " voltios")+(enabled ? ". Tocar si crees que cambió" : ""));
+      btn.innerHTML = "<span>"+labels[i]+"</span><strong>"+fmt(value)+"</strong><small>"+(level === "facil" ? "número de práctica" : "voltios")+"</small>";
       btn.addEventListener("click", function(){ guess(i); });
       grid.appendChild(btn);
     });
   }
   function newRound(){
+    var c = copy[level];
     var base = 3.82 + Math.random()*0.08;
     original = labels.map(function(_,i){ return Math.round((base+[0.05,0.02,0.07,0.03,0.06,0.04][i])*100)/100; });
-    current = original.slice(); changedIndex = -1; state = "ready"; reportBody = "";
-    seal.textContent = "🔒 Sellado"; seal.classList.remove("is-broken");
-    hashAfter.textContent = "Todavía coincide"; report.hidden = true; downloadBtn.hidden = true; copied.textContent = "";
-    startBtn.disabled = false; startBtn.textContent = "Paso 2: que alguien toque un dato";
-    status.textContent = "Paso 1: mira los seis datos. Cuando estés listo, pulsa el botón y alguien tocará uno sin avisar.";
+    current = original.slice(); changedIndex = -1; state = "ready"; reportBody = ""; hashCurrent = ""; lastDelta = 0;
+    seal.textContent = c.sealReady; seal.classList.remove("is-broken");
+    hashAfter.textContent = c.same; report.hidden = true; downloadBtn.hidden = true; copied.textContent = "";
+    startBtn.disabled = false; startBtn.textContent = c.start;
+    status.textContent = c.ready;
     setStep(1); render(false);
     sha256(canonical(original)).then(function(h){ hashOriginal = h || ""; hashBefore.textContent = shortHash(h); });
   }
   function guess(index){
     if (state !== "guessing") return;
+    var c = copy[level];
     state = "revealed"; setStep(3);
     grid.querySelectorAll(".surprise-card").forEach(function(card,i){
       card.disabled = true;
@@ -1013,27 +1089,48 @@
       if (i === index) card.classList.add("is-guessed");
       if (i === index && i === changedIndex) card.classList.add("is-correct");
     });
-    seal.textContent = "⚠️ Cambio detectado"; seal.classList.add("is-broken");
-    var before = fmt(original[changedIndex]), after = fmt(current[changedIndex]);
+    seal.textContent = c.sealBroken; seal.classList.add("is-broken");
+    var before = original[changedIndex], after = current[changedIndex];
     var acierto = index === changedIndex;
-    status.innerHTML = acierto ? "🎉 <strong>¡Lo cazaste!</strong> Ahora mira el informe: Aurora Cell confirma el cambio con la huella." : "👀 <strong>Casi.</strong> No pasa nada: el informe señala el dato cambiado con números.";
-    reportText.textContent = "El "+labels[changedIndex].toLowerCase()+" cambió de "+before+" V a "+after+" V. La huella de después ya no coincide con la huella al sellar, así que el cambio queda demostrado, no escondido.";
-    reportBody = "EL RETO AURORA — INFORME DE PRÁCTICA\n\nDatos sintéticos, sin datos personales.\nDato cambiado: "+labels[changedIndex]+" ("+before+" V -> "+after+" V).\nHuella SHA-256 al sellar: "+(hashOriginal || "no disponible")+"\nHuella SHA-256 al comprobar: "+(hashCurrent || "no disponible")+"\nConclusión: las huellas no coinciden; el cambio queda detectado y explicado.\n\nAurora Cell — https://aurora-cell.vercel.app/#reto\nCreado por Juan Miguel Guillem Chirivella.\n";
+    if (level === "facil") {
+      status.innerHTML = acierto
+        ? "🎉 <strong>¡Muy bien, lo encontraste!</strong> Ahora mira la respuesta de abajo."
+        : "👀 <strong>No era ese, y no pasa nada.</strong> Mira la respuesta: te señalamos el que cambió.";
+      reportText.textContent = "El "+labels[changedIndex].toLowerCase()+" era "+fmt(before)+" y pasó a "+fmt(after)+". Como el número ya no es el mismo, el código de abajo también cambió. Por eso Aurora Cell se da cuenta.";
+    } else {
+      var pct = Math.abs(lastDelta) / before * 100;
+      status.innerHTML = acierto
+        ? "🎉 <strong>Alteración localizada.</strong> Revisa el informe y el detalle técnico."
+        : "👀 <strong>No era esa medición.</strong> El informe identifica la alterada y cuantifica el cambio.";
+      reportText.textContent = labels[changedIndex]+" cambió de "+fmt(before)+" V a "+fmt(after)+" V: diferencia de "+fmt(Math.abs(lastDelta))+" V ("+pct.toFixed(2).replace(".", ",")+" %). La huella actual no coincide con la original, así que el contenido registrado ya no es el mismo.";
+    }
+    reportBody = "EL RETO AURORA — INFORME DE PRÁCTICA\nNivel: "+(level === "facil" ? "Para empezar" : "Con experiencia")+"\nDatos sintéticos, sin datos personales.\nDato cambiado: "+labels[changedIndex]+" ("+fmt(before)+" V -> "+fmt(after)+" V).\nHuella SHA-256 al guardar: "+(hashOriginal || "no disponible")+"\nHuella SHA-256 al comprobar: "+(hashCurrent || "no disponible")+"\nConclusión: las huellas no coinciden; el cambio queda detectado. La huella por sí sola no dice quién lo cambió ni cuándo.\n\nAurora Cell — https://aurora-cell.vercel.app/#reto\nCreado por Juan Miguel Guillem Chirivella.\n";
     report.hidden = false; downloadBtn.hidden = false;
-    startBtn.disabled = false; startBtn.textContent = "↻ Repetir el reto";
+    startBtn.disabled = false; startBtn.textContent = c.repeat;
   }
+  levelBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var chosen = btn.getAttribute("data-reto-level");
+      if (chosen === level && state === "ready") return;
+      level = chosen;
+      applyCopy();
+      newRound();
+    });
+  });
   startBtn.addEventListener("click", function(){
     if (state === "revealed") { newRound(); return; }
     if (state !== "ready") return;
+    var c = copy[level];
     state = "changing"; setStep(2); startBtn.disabled = true;
-    status.textContent = "Alguien está tocando un dato sin avisar…";
+    status.textContent = c.changing;
     grid.querySelectorAll(".surprise-card").forEach(function(card){ card.classList.add("is-shuffling"); });
     window.setTimeout(function(){
       changedIndex = Math.floor(Math.random()*current.length);
-      var delta = [0.04,0.05,0.06,0.07][Math.floor(Math.random()*4)] * (Math.random()<0.5 ? -1 : 1);
-      current[changedIndex] = Math.round((current[changedIndex]+delta)*100)/100;
+      var options = level === "experto" ? [0.01,0.02,0.03] : [0.08,0.10,0.12];
+      lastDelta = options[Math.floor(Math.random()*options.length)] * (Math.random()<0.5 ? -1 : 1);
+      current[changedIndex] = Math.round((current[changedIndex]+lastDelta)*100)/100;
       render(true); state = "guessing";
-      status.innerHTML = "Paso 2: <strong>un dato ha cambiado.</strong> Toca la tarjeta que creas sospechosa.";
+      status.innerHTML = c.guessing;
       sha256(canonical(current)).then(function(h){ hashCurrent = h || ""; hashAfter.textContent = shortHash(h); });
     }, 650);
   });
@@ -1043,7 +1140,8 @@
     a.href = URL.createObjectURL(blob); a.download = "informe-reto-aurora.txt";
     document.body.appendChild(a); a.click(); a.remove();
     window.setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
-    copied.textContent = "Informe descargado en tu dispositivo.";
+    copied.textContent = level === "facil" ? "Respuesta guardada en tu móvil u ordenador." : "Informe descargado en tu dispositivo.";
   });
+  applyCopy();
   newRound();
 })();

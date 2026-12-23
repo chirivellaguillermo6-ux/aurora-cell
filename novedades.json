@@ -3,8 +3,8 @@
  "novedades": [
   {
    "fecha": "2026-12-23",
-   "titulo": "⏱️ El reto Aurora: entiende Aurora Cell en 3 minutos",
-   "descripcion": "La página estrena «El reto Aurora», un camino guiado en tres pasos visible desde el inicio: mirar y sellar seis datos sintéticos con su huella, cazar el dato que alguien cambia sin avisar y comprobar un informe descargable que explica qué cambió y por qué la huella lo demuestra. Sin registrarse, sin enviar datos y pensado primero para el móvil. Datos sintéticos, sin promesas médicas.",
+   "titulo": "🌱 El reto Aurora, ahora en dos niveles: para empezar y con experiencia",
+   "descripcion": "Tras probarlo Miguel y decir que había que ponerlo al nivel de gente como él, «El reto Aurora» se ha repasado entero y ahora tiene dos niveles. «Para empezar» explica con un sobre cerrado qué tocar en cada paso, sin siglas sin explicar y sin castigar el fallo. «Tengo experiencia» hace el cambio más pequeño, de 0,01 a 0,03 voltios, y añade diferencia, porcentaje, huella SHA-256 y sus límites, con camino a las seis pruebas en vivo y al piloto. Datos sintéticos, sin registrarse y sin promesas médicas.",
    "etiqueta": "Web"
   },
   {
