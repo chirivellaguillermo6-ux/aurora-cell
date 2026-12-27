@@ -1,5 +1,23 @@
 "use strict";
 
+/* ---------- Letra grande: leer mejor, con memoria en este aparato ---------- */
+(function () {
+  var btn = document.getElementById("letra-grande-btn");
+  if (!btn) return;
+  function pinta() {
+    var activa = document.documentElement.classList.contains("letra-grande");
+    btn.setAttribute("aria-pressed", activa ? "true" : "false");
+    btn.textContent = activa ? "A Letra normal" : "A+ Letra grande";
+    btn.title = activa ? "Volver a la letra normal" : "Poner la letra más grande para leer mejor";
+  }
+  btn.addEventListener("click", function () {
+    var activa = document.documentElement.classList.toggle("letra-grande");
+    try { localStorage.setItem("aurora-letra-grande", activa ? "1" : "0"); } catch (e) {}
+    pinta();
+  });
+  pinta();
+})();
+
 /* ---------- Pestañas: marcar la sección visible ---------- */
 (function () {
   var links = Array.prototype.slice.call(document.querySelectorAll(".tabs a"));

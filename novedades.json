@@ -1,6 +1,12 @@
 {
- "actualizado": "2026-12-23",
+ "actualizado": "2026-12-27",
  "novedades": [
+  {
+   "fecha": "2026-12-27",
+   "titulo": "🔎 Botón de letra grande para leer mejor",
+   "descripcion": "Arriba, junto al nombre de Aurora Cell, hay un botón nuevo: «A+ Letra grande». Al tocarlo, toda la página se lee con la letra más grande; al tocarlo otra vez vuelve a la normal. La página recuerda tu elección en tu móvil u ordenador, sin registrarse y sin enviar ningún dato. Pensado para quien ve mal de cerca y para empezar sin esfuerzo.",
+   "etiqueta": "Web"
+  },
   {
    "fecha": "2026-12-23",
    "titulo": "🌱 El reto Aurora, ahora en dos niveles: para empezar y con experiencia",
