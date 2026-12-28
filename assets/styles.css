@@ -477,3 +477,9 @@ html.letra-grande body{font-size:20px;line-height:1.7}
   .reto-progress strong{display:block}
   .reto-game .surprise-card{min-height:104px}
 }
+
+/* Botón «Volver arriba»: aparece al bajar por la página (accesibilidad) */
+.volver-arriba{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:45;min-height:52px;padding:.8rem 1.15rem;border-radius:999px;border:2px solid var(--amber);background:rgba(7,16,24,.94);color:var(--amber2);font:inherit;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.volver-arriba:hover{background:var(--amber);color:#1a1205}
+.volver-arriba[hidden]{display:none}
+@media print{.volver-arriba{display:none}}

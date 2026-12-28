@@ -1,6 +1,12 @@
 {
- "actualizado": "2026-12-27",
+ "actualizado": "2026-12-28",
  "novedades": [
+  {
+   "fecha": "2026-12-28",
+   "titulo": "⬆️ Botón «Volver arriba» para no perderse en la página",
+   "descripcion": "La página de Aurora Cell es larga, y bajar hasta el final y luego subir a pulso cuesta. Ahora, cuando bajas un poco, aparece abajo a la derecha un botón grande: «↑ Volver arriba». Al tocarlo, la página sube sola hasta el principio, donde están el nombre y las secciones. No hay que registrarse y no se envía ningún dato. Junto con el botón de letra grande de ayer, leer Aurora Cell es un poco más fácil.",
+   "etiqueta": "Web"
+  },
   {
    "fecha": "2026-12-27",
    "titulo": "🔎 Botón de letra grande para leer mejor",

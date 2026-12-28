@@ -1163,3 +1163,22 @@
   applyCopy();
   newRound();
 })();
+
+/* ---------- Volver arriba: botón que aparece al bajar por la página ---------- */
+(function () {
+  var btn = document.getElementById("volver-arriba");
+  if (!btn) return;
+  var ticking = false;
+  function pinta() {
+    ticking = false;
+    btn.hidden = window.scrollY < 600;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; window.requestAnimationFrame(pinta); }
+  }, { passive: true });
+  btn.addEventListener("click", function () {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  });
+  pinta();
+})();
